@@ -15,14 +15,7 @@ if ! command -v brew >/dev/null; then
 fi
 
 echo "Installing Brew Packages..."
-brew install {{ range $i, $p := .packages.darwin }}{{ if $i }} {{ end }}{{ $p }}{{ end }}
-
-# ASDF Setup (macOS)
-if [ -f "$(brew --prefix asdf)/libexec/asdf.sh" ]; then
-    . "$(brew --prefix asdf)/libexec/asdf.sh"
-elif [ -f "$(brew --prefix asdf)/asdf.sh" ]; then
-    . "$(brew --prefix asdf)/asdf.sh"
-fi
+brew install {{ .packages.darwin | join " " }}
 {{- end }}
 
 {{ else -}}
@@ -51,7 +44,7 @@ if command -v apt-get >/dev/null; then
   echo "Installing core packages via apt..."
   sudo apt-get update -qq
   # Added packages for parity with macOS and to pass verification
-  sudo apt-get install -y {{ range $i, $p := .packages.linux }}{{ if $i }} {{ end }}{{ $p }}{{ end }}
+  sudo apt-get install -y {{ .packages.linux | join " " }}
 
   # --- Install delta via dpkg ---
   DELTA_VERSION="{{ .packages.delta_version }}"
@@ -85,11 +78,6 @@ if ! command -v asdf >/dev/null && [ ! -d "$HOME/.asdf" ]; then
     git clone --depth=1 --branch "${ASDF_VERSION}" \
       https://github.com/asdf-vm/asdf.git "$HOME/.asdf"
   fi
-fi
-
-# ASDF Setup (Linux)
-if [ -f "$HOME/.asdf/asdf.sh" ]; then
-    . "$HOME/.asdf/asdf.sh"
 fi
 {{- else }}
 echo "Offline mode detected. Skipping internet-dependent installations (asdf, etc.)."
