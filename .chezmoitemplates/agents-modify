@@ -1,0 +1,6 @@
+{{ includeTemplate "agents.md" . | trim }}
+{{- $cg := regexFind "(?s)<!-- CODEGRAPH_START -->.*<!-- CODEGRAPH_END -->" .chezmoi.stdin }}
+{{- if $cg }}
+
+{{ $cg }}
+{{- end -}}
