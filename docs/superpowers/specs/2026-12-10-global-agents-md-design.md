@@ -2,14 +2,14 @@
 
 **Date**: 2026-12-10
 **Branch**: `docs/agents-md`
-**Scope**: Cross-platform (macOS + Ubuntu) global agent rules deployed via chezmoi to Antigravity (`agy`), Codex, and Claude Code.
+**Scope**: Cross-platform (macOS + Ubuntu) global agent rules deployed via chezmoi to Antigravity (`agy`), Codex, Claude Code, and OpenCode.
 **Source**: https://www.davidpetrie.com/blog/how-and-why-i-deleted-99-77-percent-of-our-repo-docs/
 
 ---
 
 ## Goal
 
-Deploy a single shared global instructions document to all three AI coding CLI tools (`~/.gemini/GEMINI.md`, `~/.codex/AGENTS.md`, `~/.claude/CLAUDE.md`) via chezmoi while preserving any existing `<!-- CODEGRAPH_START -->...<!-- CODEGRAPH_END -->` block maintained by CodeGraph.
+Deploy a single shared global instructions document to all four AI coding CLI tools (`~/.gemini/GEMINI.md`, `~/.codex/AGENTS.md`, `~/.claude/CLAUDE.md`, `~/.config/opencode/AGENTS.md`) via chezmoi while preserving any existing `<!-- CODEGRAPH_START -->...<!-- CODEGRAPH_END -->` block maintained by CodeGraph.
 
 ---
 
@@ -39,7 +39,7 @@ Stores the single source of truth for the global rules text (~2.3 KB, well under
 {{- if $cg }}
 
 {{ $cg }}
-{{- end }}
+{{- end -}}
 ```
 
 - Renders `.chezmoitemplates/agents.md` (trimmed to a single trailing newline).
@@ -48,13 +48,14 @@ Stores the single source of truth for the global rules text (~2.3 KB, well under
 
 ### 3. Deployment Targets
 
-Three 2-line `modify_` templates invoke `agents-modify`:
+Four 2-line `modify_` templates invoke `agents-modify`:
 
 | Source file | Target path | Tool |
 |---|---|---|
 | `dot_gemini/modify_GEMINI.md` | `~/.gemini/GEMINI.md` | Antigravity (`agy`) |
 | `dot_codex/modify_AGENTS.md` | `~/.codex/AGENTS.md` | Codex |
 | `dot_claude/modify_CLAUDE.md` | `~/.claude/CLAUDE.md` | Claude Code |
+| `dot_config/opencode/modify_AGENTS.md` | `~/.config/opencode/AGENTS.md` | OpenCode |
 
 Each file contains:
 
@@ -70,7 +71,7 @@ Each file contains:
 
 Add simulation checks run by both `make test-macos` and `make test-linux`:
 
-1. All three targets exist in `$TMP_HOME`: `.gemini/GEMINI.md`, `.codex/AGENTS.md`, `.claude/CLAUDE.md`.
+1. All four targets exist in `$TMP_HOME`: `.gemini/GEMINI.md`, `.codex/AGENTS.md`, `.claude/CLAUDE.md`, `.config/opencode/AGENTS.md`.
 2. Each rendered file contains `Audit all unstructured agent-facing text`.
 3. None of the rendered files contain `davidpetrie.com` (verifying the source URL comment is stripped).
 4. CodeGraph preservation test: pipe a fixture containing a `<!-- CODEGRAPH_START -->...<!-- CODEGRAPH_END -->` block into `chezmoi execute-template --source . --with-stdin -f dot_gemini/modify_GEMINI.md` (or apply against a pre-seeded `$TMP_HOME/.gemini/GEMINI.md`) and verify both the `agents.md` text and the CodeGraph block appear in the output.
