@@ -21,3 +21,25 @@ check "asdf versions script runs asdf install" "grep -q 'asdf install' \$TMP_HOM
 check "agy skills.json rendered" "[[ -f \$TMP_HOME/.gemini/config/skills.json ]]"
 check "agy skills.json mounts ~/.agents/skills" "grep -q '~/.agents/skills' \$TMP_HOME/.gemini/config/skills.json"
 check ".codegraph directory is ignored by chezmoi" "[[ ! -d \$TMP_HOME/.codegraph ]]"
+check "GEMINI.md rendered" "[[ -f \$TMP_HOME/.gemini/GEMINI.md ]]"
+check "Codex AGENTS.md rendered" "[[ -f \$TMP_HOME/.codex/AGENTS.md ]]"
+check "Claude CLAUDE.md rendered" "[[ -f \$TMP_HOME/.claude/CLAUDE.md ]]"
+check "OpenCode AGENTS.md rendered" "[[ -f \$TMP_HOME/.config/opencode/AGENTS.md ]]"
+check "GEMINI.md contains CodeGraph block" "grep -q '<!-- CODEGRAPH_START -->' \$TMP_HOME/.gemini/GEMINI.md && grep -q '<!-- CODEGRAPH_END -->' \$TMP_HOME/.gemini/GEMINI.md"
+check "Codex AGENTS.md contains CodeGraph block" "grep -q '<!-- CODEGRAPH_START -->' \$TMP_HOME/.codex/AGENTS.md && grep -q '<!-- CODEGRAPH_END -->' \$TMP_HOME/.codex/AGENTS.md"
+check "Claude CLAUDE.md contains CodeGraph block" "grep -q '<!-- CODEGRAPH_START -->' \$TMP_HOME/.claude/CLAUDE.md && grep -q '<!-- CODEGRAPH_END -->' \$TMP_HOME/.claude/CLAUDE.md"
+check "OpenCode AGENTS.md contains CodeGraph block" "grep -q '<!-- CODEGRAPH_START -->' \$TMP_HOME/.config/opencode/AGENTS.md && grep -q '<!-- CODEGRAPH_END -->' \$TMP_HOME/.config/opencode/AGENTS.md"
+check "GEMINI.md does not end with a blank line" "[[ -n \"\$(tail -n 1 \"\$TMP_HOME/.gemini/GEMINI.md\")\" ]]"
+check "Makefile exposes update-ai in help" "make help | grep -q 'update-ai'"
+check "make update-ai updates npm globals, npx skills, and agy plugins" "
+  mkdir -p \"\$TMP_HOME/mock-bin\" &&
+  printf '#!/bin/sh\necho \"npm \$*\" >> \"\$HOME/update-ai.log\"\n' > \"\$TMP_HOME/mock-bin/npm\" &&
+  printf '#!/bin/sh\necho \"npx \$*\" >> \"\$HOME/update-ai.log\"\n' > \"\$TMP_HOME/mock-bin/npx\" &&
+  printf '#!/bin/sh\necho \"agy \$*\" >> \"\$HOME/update-ai.log\"\n' > \"\$TMP_HOME/mock-bin/agy\" &&
+  chmod +x \"\$TMP_HOME/mock-bin/npm\" \"\$TMP_HOME/mock-bin/npx\" \"\$TMP_HOME/mock-bin/agy\" &&
+  PATH=\"\$TMP_HOME/mock-bin:\$PATH\" HOME=\"\$TMP_HOME\" make update-ai >/dev/null &&
+  grep -q 'npm install -g @colbymchenry/codegraph@latest neovim@latest' \"\$TMP_HOME/update-ai.log\" &&
+  grep -q 'npx -y skills update -g -y' \"\$TMP_HOME/update-ai.log\" &&
+  grep -q 'agy plugin install https://github.com/obra/superpowers' \"\$TMP_HOME/update-ai.log\" &&
+  grep -q 'agy plugin install https://github.com/DietrichGebert/ponytail' \"\$TMP_HOME/update-ai.log\"
+"
