@@ -1,19 +1,19 @@
 # Stage 1: Download debs in a clean environment
 FROM ubuntu:22.04 AS downloader
 ENV DEBIAN_FRONTEND=noninteractive
-COPY .chezmoidata.yaml /tmp/.chezmoidata.yaml
+COPY .chezmoidata.yaml /src/.chezmoidata.yaml
 RUN rm -f /etc/apt/apt.conf.d/docker-clean && \
     mkdir -p /offline/debs && \
     apt-get update && \
     apt-get install -y wget && \
+    sh -c "$(wget -qO- https://get.chezmoi.io)" -- -b /usr/local/bin && \
     mkdir -p -m 755 /etc/apt/keyrings && \
     wget -qO- https://cli.github.com/packages/githubcli-archive-keyring.gpg | tee /etc/apt/keyrings/githubcli-archive-keyring.gpg > /dev/null && \
     chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg && \
     echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | tee /etc/apt/sources.list.d/github-cli.list > /dev/null && \
     apt-get update && \
-    LINUX_PKGS=$(awk '/^packages:/{p=1;next} p && /^[^ ]/{exit} p && /^  linux:/{l=1;next} l && /^  [^ ]/{l=0} l && /^    - /{print $2}' /tmp/.chezmoidata.yaml | tr '\n' ' ') && \
-    apt-get install -d -y $LINUX_PKGS
-RUN DELTA_VERSION=$(awk '/^packages:/{p=1;next} p && /^[^ ]/{exit} p && /^  delta_version:/{gsub(/"/,"",$2); print $2}' /tmp/.chezmoidata.yaml) && \
+    apt-get install -d -y $(chezmoi execute-template --source /src '{{ .packages.linux | join " " }}')
+RUN DELTA_VERSION=$(chezmoi execute-template --source /src '{{ .packages.delta_version }}') && \
     wget -q "https://github.com/dandavison/delta/releases/download/${DELTA_VERSION}/git-delta_${DELTA_VERSION}_amd64.deb" -O "/offline/debs/git-delta_${DELTA_VERSION}_amd64.deb"
 RUN cp /var/cache/apt/archives/*.deb /offline/debs/
 
