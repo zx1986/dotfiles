@@ -1,3 +1,5 @@
+<!-- Source: https://docs.google.com/document/d/1hf0lKt1NqZoJ8pdXcOgArjJULEgaFw5a/edit?pli=1#heading=h.uwtdn82hw9ge -->
+
 # Building Reliable AI Agents with Gemini Neon 4
 
 A practical playbook for agent architecture, loops, graphs, memory, tools, guardrails, reviews, and evaluations.
