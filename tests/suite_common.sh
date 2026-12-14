@@ -33,5 +33,6 @@ check "GEMINI.md strips source URL comment" "! grep -q 'davidpetrie.com' \$TMP_H
 check "Codex AGENTS.md strips source URL comment" "! grep -q 'davidpetrie.com' \$TMP_HOME/.codex/AGENTS.md"
 check "Claude CLAUDE.md strips source URL comment" "! grep -q 'davidpetrie.com' \$TMP_HOME/.claude/CLAUDE.md"
 check "OpenCode AGENTS.md strips source URL comment" "! grep -q 'davidpetrie.com' \$TMP_HOME/.config/opencode/AGENTS.md"
-check "modify_GEMINI.md preserves CodeGraph block" "printf '<!-- CODEGRAPH_START -->\nCG_SENTINEL\n<!-- CODEGRAPH_END -->\n' | chezmoi execute-template --source . --with-stdin -f dot_gemini/modify_GEMINI.md | grep -q 'CG_SENTINEL'"
+check "GEMINI.md contains CodeGraph block" "grep -q '<!-- CODEGRAPH_START -->' \$TMP_HOME/.gemini/GEMINI.md && grep -q '<!-- CODEGRAPH_END -->' \$TMP_HOME/.gemini/GEMINI.md"
+check "OpenCode AGENTS.md contains CodeGraph block" "grep -q '<!-- CODEGRAPH_START -->' \$TMP_HOME/.config/opencode/AGENTS.md && grep -q '<!-- CODEGRAPH_END -->' \$TMP_HOME/.config/opencode/AGENTS.md"
 check "GEMINI.md does not end with a blank line" "[[ -n \"\$(tail -n 1 \"\$TMP_HOME/.gemini/GEMINI.md\")\" ]]"
