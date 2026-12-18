@@ -21,31 +21,44 @@ ai_tools:
     - repo: "mattpocock/skills"
       skills:
         - ask-matt
+        - claude-handoff
         - code-review
         - codebase-design
         - diagnosing-bugs
         - domain-modeling
+        - ea
         - git-guardrails-claude-code
         - grill-me
         - grill-with-docs
         - grilling
         - handoff
         - implement
+        - implement-spec
         - improve-codebase-architecture
+        - loop-me
         - migrate-to-shoehorn
+        - perfect-docs
+        - pr
         - prototype
         - research
-        - resolving-merge-conflicts
+        - retro
         - scaffold-exercises
         - setup-matt-pocock-skills
-        - setup-pre-commit
+        - setup-ts-deep-modules
+        - software-factory
         - tdd
         - teach
+        - to-questionnaire
         - to-spec
         - to-tickets
         - triage
+        - wait-what
         - wayfinder
-        - writing-great-skills
+        - wizard
+        - writing-beats
+        - writing-for-agents
+        - writing-fragments
+        - writing-shape
     - repo: "vercel-labs/skills"
       skills:
         - find-skills
@@ -53,6 +66,10 @@ ai_tools:
       skills:
         - archify
         - archify-pr
+        - archify-review
+        - archify-tuning
+        - simplify-codebase
+        - test-value
 
 packages:
   delta_version: "0.18.2"

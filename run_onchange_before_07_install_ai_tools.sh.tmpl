@@ -30,13 +30,13 @@ if command -v npx >/dev/null 2>&1; then
   {{- range .ai_tools.npx_skills }}
   missing_skills=()
   {{- range .skills }}
-  if [ ! -d "$SKILLS_DIR/{{ . }}" ]; then
+  if [ ! -d "$SKILLS_DIR/{{ . }}" ] && [ ! -d "$HOME/.gemini/config/skills/{{ . }}" ]; then
     missing_skills+=("{{ . }}")
   fi
   {{- end }}
   if [ ${#missing_skills[@]} -gt 0 ]; then
     echo "  Installing missing skills from {{ .repo }}: ${missing_skills[*]}..."
-    npx -y skills add "{{ .repo }}" -g -a antigravity-cli -s "${missing_skills[@]}" -y || echo "Warning: Failed to install skills from {{ .repo }}"
+    npx -y skills add "{{ .repo }}" -g -a antigravity-cli -s "${missing_skills[@]}" --full-depth -y || echo "Warning: Failed to install skills from {{ .repo }}"
   else
     echo "  All skills from {{ .repo }} already installed."
   fi
