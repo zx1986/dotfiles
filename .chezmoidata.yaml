@@ -49,6 +49,10 @@ ai_tools:
     - repo: "vercel-labs/skills"
       skills:
         - find-skills
+    - repo: "tt-a1i/archify"
+      skills:
+        - archify
+        - archify-pr
 
 packages:
   delta_version: "0.18.2"

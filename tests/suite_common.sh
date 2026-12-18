@@ -14,6 +14,7 @@ check "ai_tools script installs codegraph" "grep -q '@colbymchenry/codegraph' \$
 check "ai_tools script installs neovim npm" "grep -q 'neovim' \$TMP_HOME/07_install_ai_tools.sh"
 check "ai_tools script syncs mattpocock/skills via npx skills" "grep -q 'npx -y skills add \"mattpocock/skills\" -g -a antigravity-cli -s' \$TMP_HOME/07_install_ai_tools.sh"
 check "ai_tools script syncs vercel-labs/skills via npx skills" "grep -q 'npx -y skills add \"vercel-labs/skills\" -g -a antigravity-cli -s' \$TMP_HOME/07_install_ai_tools.sh"
+check "ai_tools script syncs tt-a1i/archify via npx skills" "grep -q 'npx -y skills add \"tt-a1i/archify\" -g -a antigravity-cli -s' \$TMP_HOME/07_install_ai_tools.sh"
 check "ai_tools script prunes unlisted skills" "grep -q 'npx -y skills remove -g -s' \$TMP_HOME/07_install_ai_tools.sh"
 check "asdf versions installation script rendered" "[[ -f \$TMP_HOME/after_01_install_asdf_versions.sh ]]"
 check "asdf versions script tracks .tool-versions hash" "grep -q '^# sha256: ' \$TMP_HOME/after_01_install_asdf_versions.sh"
