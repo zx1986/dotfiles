@@ -1,3 +1,9 @@
-dist/
 .git/
+.github/
+.codegraph/
+.archify/
+.env
+.env.*
+dist/
+offline-packages/
 *.tar.gz

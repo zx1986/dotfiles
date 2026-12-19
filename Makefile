@@ -181,16 +181,17 @@ test-linux: ## Test Linux template rendering
 test-macos: ## Test macOS template rendering
 	@bash ./tests/run_test.sh darwin
 
-.PHONY: bundle-offline
-bundle-offline: ## Generate an offline installation bundle for Ubuntu
-	mkdir -p dist/
-	docker build -t xprofile-bundler -f docker/ubuntu/Dockerfile.bundle .
-	docker run --rm -v "$(PWD)/dist:/output" xprofile-bundler sh -c "tar -czf /output/xProfile-offline.tar.gz -C /offline ."
+# Optional overrides, e.g. DOCKER_BUILD_ARGS=--network=host DOCKER_RUN_NET=host
+DOCKER_BUILD_ARGS ?=
+DOCKER_RUN_NET ?=
 
+.PHONY: build-offline
+build-offline: ## Build Ubuntu 24.04 offline OCI asset image
+	docker build $(DOCKER_BUILD_ARGS) --build-arg GIT_SHA="$$(git rev-parse --short HEAD 2>/dev/null || echo dev)" -t dotfiles-offline:ubuntu-24.04 -f docker/ubuntu/Dockerfile .
 
-.PHONY: clean-offline
-clean-offline: ## Remove generated offline bundles
-	rm -rf dist/
+.PHONY: test-offline-e2e
+test-offline-e2e: build-offline ## Build and run two-phase air-gapped E2E test for offline OCI image
+	@DOCKER_RUN_NET="$(DOCKER_RUN_NET)" bash ./tests/e2e_offline.sh dotfiles-offline:ubuntu-24.04
 
 # Absolutely awesome: http://marmelab.com/blog/2016/02/29/auto-documented-makefile.html
 .PHONY: help

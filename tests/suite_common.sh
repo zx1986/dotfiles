@@ -26,6 +26,7 @@ check "asdf versions script runs asdf install" "grep -q 'asdf install' \$TMP_HOM
 check "agy skills.json rendered" "[[ -f \$TMP_HOME/.gemini/config/skills.json ]]"
 check "agy skills.json mounts ~/.agents/skills" "grep -q '~/.agents/skills' \$TMP_HOME/.gemini/config/skills.json"
 check ".codegraph directory is ignored by chezmoi" "[[ ! -d \$TMP_HOME/.codegraph ]]"
+check ".github directory is ignored by chezmoi" "[[ ! -d \$TMP_HOME/.github ]]"
 check "global .gitignore ignores .codegraph/" "grep -qx '.codegraph/' \$TMP_HOME/.gitignore"
 check "global .gitignore ignores .archify/" "grep -qx '.archify/' \$TMP_HOME/.gitignore"
 check "Makefile exposes update-ai in help" "make help | grep -q 'update-ai'"

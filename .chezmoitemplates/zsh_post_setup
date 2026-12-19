@@ -111,8 +111,15 @@ if command -v fzf >/dev/null; then
     local found=false
     for base in $fzf_shell_paths; do
       if [ -f "$base/key-bindings.zsh" ]; then
-        [ -f "$base/completion.zsh" ] && source "$base/completion.zsh"
-        source "$base/key-bindings.zsh"
+        if [[ -t 0 ]]; then
+          [ -f "$base/completion.zsh" ] && source "$base/completion.zsh"
+          source "$base/key-bindings.zsh"
+        else
+          # Non-TTY interactive shells (e.g. CI/bats/ssh cmd) trigger fzf's
+          # harmless "(eval):1: can't change option: zle" when restoring options.
+          [ -f "$base/completion.zsh" ] && source "$base/completion.zsh" 2>/dev/null
+          source "$base/key-bindings.zsh" 2>/dev/null
+        fi
         found=true; break
       fi
     done
@@ -167,6 +174,3 @@ fi
 
 # Custom Alias
 [ -f ~/.aliases ] && source ~/.aliases
-
-# Ensure right prompt is empty for a cleaner look
-RPROMPT=""
