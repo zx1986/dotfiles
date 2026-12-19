@@ -116,12 +116,24 @@
   fi
 }
 
-@test "codegraph is available (online mode)" {
+@test "codegraph availability matches mode" {
   if [[ "${OFFLINE_MODE:-0}" = "1" ]]; then
-    skip "AI tools are excluded in offline mode"
+    run zsh -i -c "command -v codegraph"
+    [ "$status" -ne 0 ]
+  else
+    run command -v codegraph
+    [ "$status" -eq 0 ]
   fi
-  run command -v codegraph
-  [ "$status" -eq 0 ]
+}
+
+@test "asdf and .gemini are absent (offline mode)" {
+  if [[ "${OFFLINE_MODE:-0}" != "1" ]]; then
+    skip "offline-only check"
+  fi
+  run zsh -i -c "command -v asdf"
+  [ "$status" -ne 0 ]
+  [ ! -d "$HOME/.asdf" ]
+  [ ! -d "$HOME/.gemini" ]
 }
 
 @test "antigravity skills.json mounts ~/.agents/skills (online mode)" {
@@ -157,18 +169,23 @@
   grep -q 'is_offline = true' "$HOME/.config/chezmoi/chezmoi.toml"
 }
 
-@test "NvChad, Lazy plugins, and Mason LSPs are installed offline" {
+@test "NvChad, Lazy plugins, Treesitter parsers, and Mason LSPs are installed offline" {
   if [[ "${OFFLINE_MODE:-0}" != "1" ]]; then
     skip "offline-only check"
   fi
   [ -f "$HOME/.config/nvim/init.lua" ]
   [ -d "$HOME/.local/share/nvim/lazy" ]
+  for parser in vim lua vimdoc html css; do
+    find "$HOME/.local/share/nvim" -path "*/parser/${parser}.so" | grep -q .
+  done
   run "$HOME/.local/share/nvim/mason/bin/lua-language-server" --version
   [ "$status" -eq 0 ]
   run "$HOME/.local/share/nvim/mason/bin/stylua" --version
   [ "$status" -eq 0 ]
   run "$HOME/.local/share/nvim/mason/bin/prettier" --version
   [ "$status" -eq 0 ]
+  [ -x "$HOME/.local/share/nvim/mason/bin/vscode-html-language-server" ]
+  [ -x "$HOME/.local/share/nvim/mason/bin/vscode-css-language-server" ]
 }
 
 @test "JetBrainsMono Nerd Font is installed (offline mode)" {

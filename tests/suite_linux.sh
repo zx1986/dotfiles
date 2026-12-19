@@ -18,3 +18,4 @@ check "all offline rendered shell scripts pass bash -n syntax check" "
     fi
   done
 "
+check ".chezmoiignore excludes .gemini/ when offline" "chezmoi execute-template -f --init --source . --override-data-file .chezmoidata.yaml --override-data '{\"is_offline\": true, \"chezmoi\": {\"os\": \"linux\"}}' .chezmoiignore | grep -qx '.gemini/'"

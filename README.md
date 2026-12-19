@@ -65,6 +65,7 @@ Deploy on an air-gapped Ubuntu 24.04 host (with Docker and internal APT/Nexus ac
 
 ```sh
 # 1. Export static bundle from OCI image (no --privileged required)
+rm -rf /tmp/dotfiles-offline && mkdir -p /tmp/dotfiles-offline
 docker run --rm --user "$(id -u):$(id -g)" -v /tmp/dotfiles-offline:/out ghcr.io/zx1986/dotfiles-offline:ubuntu-24.04
 
 # 2. Verify checksums, install APT/deb packages, extract assets, and apply dotfiles

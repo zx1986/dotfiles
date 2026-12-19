@@ -42,7 +42,10 @@ echo "Phase 1: Simulated private-Nexus install (external hosts blocked)"
 echo "============================================================"
 NET_ARGS=()
 if [ -n "${DOCKER_RUN_NET:-}" ]; then
-    NET_ARGS+=("$DOCKER_RUN_NET")
+    case "$DOCKER_RUN_NET" in
+        -*) read -r -a NET_ARGS <<< "$DOCKER_RUN_NET" ;;
+        *)  NET_ARGS=(--network "$DOCKER_RUN_NET") ;;
+    esac
 fi
 docker run "${NET_ARGS[@]}" --name "$CONTAINER_NAME" \
     --add-host github.com:127.0.0.1 \
@@ -52,6 +55,7 @@ docker run "${NET_ARGS[@]}" --name "$CONTAINER_NAME" \
     --add-host codeload.github.com:127.0.0.1 \
     --add-host release-assets.githubusercontent.com:127.0.0.1 \
     --add-host cli.github.com:127.0.0.1 \
+    --add-host registry.npmjs.org:127.0.0.1 \
     --add-host antigravity.google:127.0.0.1 \
     --add-host deb.nodesource.com:127.0.0.1 \
     --add-host ppa.launchpadcontent.net:127.0.0.1 \
@@ -87,8 +91,9 @@ docker run --rm --network none \
         chezmoi apply --force
 
         echo ">>> Verifying no build-time path leakage in symlinks or chezmoi config..."
-        if find "$HOME" -maxdepth 4 -type l -lname "*/tmp/nvim-home*" -o -type l -lname "/home/user/*" | grep -q .; then
+        if find "$HOME" -type l \( -lname "*/tmp/nvim-home*" -o -lname "/home/user/*" \) | grep -q .; then
             echo "FAIL: Found symlink pointing to build-time path!" >&2
+            find "$HOME" -type l \( -lname "*/tmp/nvim-home*" -o -lname "/home/user/*" \) >&2
             exit 1
         fi
         if grep -rn "/tmp/nvim-home" "$HOME/.config/chezmoi" "$HOME/.tmux.conf.local" 2>/dev/null; then
@@ -97,7 +102,7 @@ docker run --rm --network none \
         fi
 
         echo ">>> Verifying Neovim headless startup with zero network..."
-        nvim --headless +qa
+        nvim --headless "$HOME/.config/nvim/init.lua" +qa
 
         echo ">>> Running OFFLINE_MODE=1 bats health checks..."
         # Pre-start ssh-agent so Prezto ssh module reuses it instead of spawning a daemon holding bats FDs open

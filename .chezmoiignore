@@ -14,3 +14,6 @@ tests/
 .codegraph/
 .archify/
 .github/
+{{- if index . "is_offline" }}
+.gemini/
+{{- end }}

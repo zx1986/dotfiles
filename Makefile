@@ -181,6 +181,7 @@ test-linux: ## Test Linux template rendering
 test-macos: ## Test macOS template rendering
 	@bash ./tests/run_test.sh darwin
 
+# Optional overrides, e.g. DOCKER_BUILD_ARGS=--network=host DOCKER_RUN_NET=host
 DOCKER_BUILD_ARGS ?=
 DOCKER_RUN_NET ?=
 

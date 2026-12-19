@@ -146,6 +146,7 @@ offline:
   neovim_version: "0.13.0"
   gh_version: "2.108.0"
   chezmoi_version: "2.75.0"
+  treesitter_cli_version: "0.27.3"
   apt_packages:
     - zsh
     - tmux
@@ -166,4 +167,5 @@ offline:
     - nodejs
     - fontconfig
     - ca-certificates
+    - openssh-client
     - sudo

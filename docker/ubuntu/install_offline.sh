@@ -43,6 +43,11 @@ done
 
 BUNDLE_DIR="$(cd "$(dirname "$0")" && pwd)"
 
+if [[ "$(uname -m)" != "x86_64" ]]; then
+    echo "Error: This offline bundle supports x86_64 (amd64) only; detected $(uname -m)." >&2
+    exit 1
+fi
+
 if [[ "$(id -u)" -ne 0 ]]; then
     echo "Error: This script must be run as root or with sudo." >&2
     exit 1
@@ -67,6 +72,11 @@ TARGET_GROUP="$(id -gn "$TARGET_USER")"
 TARGET_HOME="$(getent passwd "$TARGET_USER" | cut -d: -f6)"
 if [[ -z "$TARGET_HOME" || ! -d "$TARGET_HOME" ]]; then
     echo "Error: Home directory for user '$TARGET_USER' not found at '$TARGET_HOME'." >&2
+    exit 1
+fi
+
+if [[ "$BUNDLE_DIR" == "$TARGET_HOME/dotfiles" || "$BUNDLE_DIR" == "$TARGET_HOME/dotfiles/"* ]]; then
+    echo "Error: Bundle directory ($BUNDLE_DIR) must not be inside $TARGET_HOME/dotfiles." >&2
     exit 1
 fi
 
@@ -104,13 +114,10 @@ shopt -s nullglob
 DEB_FILES=("$BUNDLE_DIR"/packages/*.deb)
 shopt -u nullglob
 if [[ ${#DEB_FILES[@]} -gt 0 ]]; then
-    if ! DEBIAN_FRONTEND=noninteractive dpkg -i "${DEB_FILES[@]}"; then
-        if [[ "$SKIP_APT" = false ]]; then
-            DEBIAN_FRONTEND=noninteractive apt-get install -f -y
-        else
-            echo "Error: dpkg -i failed and --skip-apt was specified." >&2
-            exit 1
-        fi
+    if [[ "$SKIP_APT" = false ]]; then
+        DEBIAN_FRONTEND=noninteractive apt-get install -y "${DEB_FILES[@]}"
+    else
+        DEBIAN_FRONTEND=noninteractive dpkg -i "${DEB_FILES[@]}"
     fi
 fi
 
@@ -119,7 +126,7 @@ echo ">>> Installing chezmoi binary to /usr/local/bin/chezmoi..."
 install -m 0755 "$BUNDLE_DIR/bin/chezmoi" /usr/local/bin/chezmoi
 
 echo ">>> Installing Neovim to /usr/local..."
-tar -C /usr/local -xzf "$BUNDLE_DIR/bin/nvim-linux-x86_64.tar.gz" --strip-components=1
+tar --no-same-owner -C /usr/local -xzf "$BUNDLE_DIR/bin/nvim-linux-x86_64.tar.gz" --strip-components=1
 
 # 5. Copy dotfiles source and extract stateless user assets
 echo ">>> Installing dotfiles source to $TARGET_HOME/dotfiles..."
@@ -142,14 +149,18 @@ chown "$TARGET_USER:$TARGET_GROUP" \
     "$TARGET_HOME/.local" \
     "$TARGET_HOME/.local/share"
 
-chown -R "$TARGET_USER:$TARGET_GROUP" \
-    "$TARGET_HOME/dotfiles" \
-    "$TARGET_HOME/.zprezto" \
-    "$TARGET_HOME/.tmux" \
-    "$TARGET_HOME/.config/nvim" \
-    "$TARGET_HOME/.config/fzf" \
-    "$TARGET_HOME/.local/share/nvim" \
+CHOWN_DIRS=(
+    "$TARGET_HOME/dotfiles"
+    "$TARGET_HOME/.zprezto"
+    "$TARGET_HOME/.tmux"
+    "$TARGET_HOME/.config/nvim"
+    "$TARGET_HOME/.local/share/nvim"
     "$TARGET_HOME/.local/share/fonts"
+)
+if [[ -d "$TARGET_HOME/.config/fzf" ]]; then
+    CHOWN_DIRS+=("$TARGET_HOME/.config/fzf")
+fi
+chown -R "$TARGET_USER:$TARGET_GROUP" "${CHOWN_DIRS[@]}"
 
 # 6. Persist offline chezmoi configuration so future `chezmoi apply` stays offline
 echo ">>> Writing persistent offline chezmoi config..."
