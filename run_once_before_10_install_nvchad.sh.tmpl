@@ -4,13 +4,11 @@
 # https://nvchad.com/docs/quickstart/install
 # Version: 1.1 (Force rerun after rename)
 
+{{- if not (index . "is_offline") }}
 if [ ! -d "$HOME/.config/nvim" ]; then
-  {{- if not (index . "is_offline") }}
   echo "Installing NvChad v2.5 starter..."
   git clone https://github.com/NvChad/starter "$HOME/.config/nvim"
-  {{- end }}
 elif [ ! -f "$HOME/.config/nvim/init.lua" ]; then
-  {{- if not (index . "is_offline") }}
   echo "Existing ~/.config/nvim found but init.lua is missing. Attempting to repair..."
   if [ -z "$(ls -A "$HOME/.config/nvim")" ]; then
     git clone https://github.com/NvChad/starter "$HOME/.config/nvim"
@@ -18,7 +16,9 @@ elif [ ! -f "$HOME/.config/nvim/init.lua" ]; then
     echo "Warning: ~/.config/nvim is not empty but missing init.lua. NvChad might be broken."
     echo "If you want a fresh install, run 'make clean' and then 'make init'."
   fi
-  {{- end }}
 else
   echo "NvChad already exists at $HOME/.config/nvim. Skipping clone."
 fi
+{{- else }}
+echo "Offline mode: skipping NvChad clone."
+{{- end }}

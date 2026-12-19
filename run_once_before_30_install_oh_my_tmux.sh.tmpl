@@ -15,14 +15,14 @@ if [ ! -d "$HOME/.tmux/.git" ]; then
   {{- end }}
 fi
 
+{{- if not (index . "is_offline") }}
 # Install TPM (Tmux Plugin Manager)
 if [ -d "$HOME/.tmux" ] && [ ! -d "$HOME/.tmux/plugins/tpm" ]; then
-  {{- if not (index . "is_offline") }}
   if command -v git >/dev/null; then
     echo "Installing TPM from GitHub..."
     git clone https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm"
   else
     echo "WARN: Cannot install TPM (no git)"
   fi
-  {{- end }}
 fi
+{{- end }}

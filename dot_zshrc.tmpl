@@ -19,10 +19,6 @@ source {{ .chezmoi.homeDir }}/.config/zsh/parts/omz-git.plugin.zsh
 source {{ .chezmoi.homeDir }}/.config/zsh/parts/omz-kube-ps1.plugin.zsh
 source {{ .chezmoi.homeDir }}/.config/zsh/parts/omz-kubectl.plugin.zsh
 
-# AWS (OMZ aws plugin)
-[[ -f {{ .chezmoi.homeDir }}/.config/zsh/parts/omz-aws.plugin.zsh ]] && \
-  source {{ .chezmoi.homeDir }}/.config/zsh/parts/omz-aws.plugin.zsh
-
 # Terraform aliases (OMZ terraform plugin)
 [[ -f {{ .chezmoi.homeDir }}/.config/zsh/parts/omz-terraform.plugin.zsh ]] && \
   source {{ .chezmoi.homeDir }}/.config/zsh/parts/omz-terraform.plugin.zsh
