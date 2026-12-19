@@ -9,6 +9,7 @@ completions/
 scripts/
 offline-packages/
 tests/
-.gitignore
 .env
 .env.example
+.codegraph/
+.archify/

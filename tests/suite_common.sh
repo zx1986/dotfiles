@@ -6,3 +6,40 @@ check ".zshrc contains fzf_shell_paths" "grep -q 'fzf_shell_paths' \$TMP_HOME/.z
 # Add some checks for directories we expect to exist
 check ".tmux.conf.local exists" "[[ -f \$TMP_HOME/.tmux.conf.local ]]"
 check "antigravity installation script rendered" "[[ -f \$TMP_HOME/06_install_antigravity.sh ]]"
+check "antigravity installation script installs superpowers" "grep -q 'obra/superpowers' \$TMP_HOME/06_install_antigravity.sh"
+check "antigravity installation script installs ponytail" "grep -q 'DietrichGebert/ponytail' \$TMP_HOME/06_install_antigravity.sh"
+check "antigravity installation script does not install mattpocock/skills as plugin" "! grep -q 'mattpocock/skills' \$TMP_HOME/06_install_antigravity.sh"
+check "ai_tools installation script rendered" "[[ -f \$TMP_HOME/07_install_ai_tools.sh ]]"
+check "ai_tools script installs codegraph" "grep -q '@colbymchenry/codegraph' \$TMP_HOME/07_install_ai_tools.sh"
+check "ai_tools script configures codegraph MCP" "grep -q 'codegraph install --yes' \$TMP_HOME/07_install_ai_tools.sh"
+check "ai_tools script installs neovim npm" "grep -q 'neovim' \$TMP_HOME/07_install_ai_tools.sh"
+check "ai_tools script syncs mattpocock/skills via npx skills" "grep -q 'npx -y skills add \"mattpocock/skills\" -g -a antigravity-cli -s' \$TMP_HOME/07_install_ai_tools.sh"
+check "ai_tools script syncs vercel-labs/skills via npx skills" "grep -q 'npx -y skills add \"vercel-labs/skills\" -g -a antigravity-cli -s' \$TMP_HOME/07_install_ai_tools.sh"
+check "ai_tools script syncs tt-a1i/archify via npx skills" "grep -q 'npx -y skills add \"tt-a1i/archify\" -g -a antigravity-cli -s' \$TMP_HOME/07_install_ai_tools.sh"
+# check "ai_tools script syncs backnotprop/pstack via npx skills" "grep -q 'npx -y skills add \"backnotprop/pstack\" -g -a antigravity-cli -s' \$TMP_HOME/07_install_ai_tools.sh"
+# check "ai_tools script installs renamed pstack-tdd skill" "grep -q -- '--rename \"pstack-tdd\"' \$TMP_HOME/07_install_ai_tools.sh"
+# check "ai_tools script installs renamed pstack-teach skill" "grep -q -- '--rename \"pstack-teach\"' \$TMP_HOME/07_install_ai_tools.sh"
+check "ai_tools script prunes unlisted skills" "grep -q 'npx -y skills remove -g -s' \$TMP_HOME/07_install_ai_tools.sh"
+check "asdf versions installation script rendered" "[[ -f \$TMP_HOME/after_01_install_asdf_versions.sh ]]"
+check "asdf versions script tracks .tool-versions hash" "grep -q '^# sha256: ' \$TMP_HOME/after_01_install_asdf_versions.sh"
+check "asdf versions script runs asdf install" "grep -q 'asdf install' \$TMP_HOME/after_01_install_asdf_versions.sh"
+check "agy skills.json rendered" "[[ -f \$TMP_HOME/.gemini/config/skills.json ]]"
+check "agy skills.json mounts ~/.agents/skills" "grep -q '~/.agents/skills' \$TMP_HOME/.gemini/config/skills.json"
+check ".codegraph directory is ignored by chezmoi" "[[ ! -d \$TMP_HOME/.codegraph ]]"
+check "global .gitignore ignores .codegraph/" "grep -qx '.codegraph/' \$TMP_HOME/.gitignore"
+check "global .gitignore ignores .archify/" "grep -qx '.archify/' \$TMP_HOME/.gitignore"
+check "Makefile exposes update-ai in help" "make help | grep -q 'update-ai'"
+check "make update-ai updates npm globals, npx skills, and agy plugins" "
+  mkdir -p \"\$TMP_HOME/mock-bin\" &&
+  printf '#!/bin/sh\necho \"npm \$*\" >> \"\$HOME/update-ai.log\"\n' > \"\$TMP_HOME/mock-bin/npm\" &&
+  printf '#!/bin/sh\necho \"npx \$*\" >> \"\$HOME/update-ai.log\"\n' > \"\$TMP_HOME/mock-bin/npx\" &&
+  printf '#!/bin/sh\necho \"agy \$*\" >> \"\$HOME/update-ai.log\"\n' > \"\$TMP_HOME/mock-bin/agy\" &&
+  printf '#!/bin/sh\necho \"codegraph \$*\" >> \"\$HOME/update-ai.log\"\n' > \"\$TMP_HOME/mock-bin/codegraph\" &&
+  chmod +x \"\$TMP_HOME/mock-bin/npm\" \"\$TMP_HOME/mock-bin/npx\" \"\$TMP_HOME/mock-bin/agy\" \"\$TMP_HOME/mock-bin/codegraph\" &&
+  PATH=\"\$TMP_HOME/mock-bin:\$PATH\" HOME=\"\$TMP_HOME\" make update-ai >/dev/null &&
+  grep -q 'npm install -g @colbymchenry/codegraph@latest neovim@latest' \"\$TMP_HOME/update-ai.log\" &&
+  grep -q 'codegraph install --refresh' \"\$TMP_HOME/update-ai.log\" &&
+  grep -q 'npx -y skills update -g -y' \"\$TMP_HOME/update-ai.log\" &&
+  grep -q 'agy plugin install https://github.com/obra/superpowers' \"\$TMP_HOME/update-ai.log\" &&
+  grep -q 'agy plugin install https://github.com/DietrichGebert/ponytail' \"\$TMP_HOME/update-ai.log\"
+"

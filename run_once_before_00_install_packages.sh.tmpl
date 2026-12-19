@@ -15,14 +15,7 @@ if ! command -v brew >/dev/null; then
 fi
 
 echo "Installing Brew Packages..."
-brew install git tmux tig bit-git curl asdf zsh coreutils neovim ripgrep fd gcc fzf bats tree the_silver_searcher git-delta less gh
-
-# ASDF Setup (macOS)
-if [ -f "$(brew --prefix asdf)/libexec/asdf.sh" ]; then
-    . "$(brew --prefix asdf)/libexec/asdf.sh"
-elif [ -f "$(brew --prefix asdf)/asdf.sh" ]; then
-    . "$(brew --prefix asdf)/asdf.sh"
-fi
+brew install {{ .packages.darwin | join " " }}
 {{- end }}
 
 {{ else -}}
@@ -51,10 +44,10 @@ if command -v apt-get >/dev/null; then
   echo "Installing core packages via apt..."
   sudo apt-get update -qq
   # Added packages for parity with macOS and to pass verification
-  sudo apt-get install -y zsh tmux git curl wget unzip build-essential fd-find bat fzf tig ripgrep bats neovim tree silversearcher-ag gh
+  sudo apt-get install -y {{ .packages.linux | join " " }}
 
   # --- Install delta via dpkg ---
-  DELTA_VERSION="0.18.2"
+  DELTA_VERSION="{{ .packages.delta_version }}"
   DELTA_DEB="git-delta_${DELTA_VERSION}_amd64.deb"
   DELTA_URL="https://github.com/dandavison/delta/releases/download/${DELTA_VERSION}/${DELTA_DEB}"
 
@@ -63,6 +56,20 @@ if command -v apt-get >/dev/null; then
     wget -q "${DELTA_URL}" -O "/tmp/${DELTA_DEB}"
     sudo dpkg -i "/tmp/${DELTA_DEB}"
     rm "/tmp/${DELTA_DEB}"
+  fi
+
+  # --- Install black via pipx ---
+  if ! command -v black >/dev/null && [ ! -x "$HOME/.local/bin/black" ]; then
+    echo "Installing black via pipx..."
+    pipx install black
+  fi
+
+  # --- Install Node.js LTS via NodeSource ---
+  NODE_MAJOR=$(node -v 2>/dev/null | sed 's/^v\([0-9]*\).*/\1/' || true)
+  if [ -z "$NODE_MAJOR" ] || [ "$NODE_MAJOR" -lt 22 ]; then
+    echo "Installing Node.js LTS via NodeSource..."
+    curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -
+    sudo apt-get install -y nodejs
   fi
 fi
 
@@ -80,28 +87,8 @@ if ! command -v asdf >/dev/null && [ ! -d "$HOME/.asdf" ]; then
       https://github.com/asdf-vm/asdf.git "$HOME/.asdf"
   fi
 fi
-
-# ASDF Setup (Linux)
-if [ -f "$HOME/.asdf/asdf.sh" ]; then
-    . "$HOME/.asdf/asdf.sh"
-fi
 {{- else }}
 echo "Offline mode detected. Skipping internet-dependent installations (asdf, etc.)."
 {{- end }}
 
 {{ end -}}
-
-# === Common ASDF Installation ===
-{{- if not (index . "is_offline") }}
-export PATH="${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH"
-
-if command -v asdf >/dev/null; then
-  asdf plugin add golang || true
-  asdf plugin add terraform || true
-
-  if [ -f "$HOME/.tool-versions" ]; then
-      echo "Installing ASDF versions..."
-      asdf install
-  fi
-fi
-{{- end }}

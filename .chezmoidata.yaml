@@ -12,4 +12,131 @@ antigravity:
   plugins:
     - https://github.com/obra/superpowers
     - https://github.com/DietrichGebert/ponytail
-    - https://github.com/Egonex-AI/Understand-Anything
+
+ai_tools:
+  npm_globals:
+    - "@colbymchenry/codegraph"
+    - neovim
+  npx_skills:
+    - repo: "mattpocock/skills"
+      skills:
+        - ask-matt
+        - claude-handoff
+        - code-review
+        - codebase-design
+        - diagnosing-bugs
+        - domain-modeling
+        - ea
+        - git-guardrails-claude-code
+        - grill-me
+        - grill-with-docs
+        - grilling
+        - handoff
+        - implement
+        - implement-spec
+        - improve-codebase-architecture
+        - loop-me
+        - migrate-to-shoehorn
+        - perfect-docs
+        - pr
+        - prototype
+        - research
+        - retro
+        - scaffold-exercises
+        - setup-matt-pocock-skills
+        - setup-ts-deep-modules
+        - software-factory
+        - tdd
+        - teach
+        - to-questionnaire
+        - to-spec
+        - to-tickets
+        - triage
+        - wait-what
+        - wayfinder
+        - wizard
+        - writing-beats
+        - writing-for-agents
+        - writing-fragments
+        - writing-shape
+    - repo: "vercel-labs/skills"
+      skills:
+        - find-skills
+    - repo: "tt-a1i/archify"
+      skills:
+        - archify
+        - archify-pr
+        - archify-review
+        - archify-tuning
+        - simplify-codebase
+        - test-value
+    # - repo: "backnotprop/pstack"
+    #   skills:
+    #     - architect
+    #     - arena
+    #     - automate-me
+    #     - benchmark-checklist
+    #     - blast-radius
+    #     - bro
+    #     - correct
+    #     - create-formal-verification-skill
+    #     - create-verification-skill
+    #     - figure-it-out
+    #     - how
+    #     - in-your-own-words
+    #     - interrogate
+    #     - ketchup
+    #     - ketchup-video
+    #     - maintain-formal-verification-skill
+    #     - maintain-verification-skill
+    #     - make-bot-ui
+    #     - no-comments
+    #     - no-prose
+    #     - poteto-help
+    #     - poteto-mode
+    #     - principle-attack-the-premise
+    #     - principle-boundary-discipline
+    #     - principle-build-the-lever
+    #     - principle-encode-lessons-in-structure
+    #     - principle-exhaust-the-design-space
+    #     - principle-experience-first
+    #     - principle-explain-the-number
+    #     - principle-fix-root-causes
+    #     - principle-foundational-thinking
+    #     - principle-guard-the-context-window
+    #     - principle-laziness-protocol
+    #     - principle-make-operations-idempotent
+    #     - principle-migrate-callers-then-delete-legacy-apis
+    #     - principle-minimize-reader-load
+    #     - principle-model-the-domain
+    #     - principle-never-block-on-the-human
+    #     - principle-outcome-oriented-execution
+    #     - principle-prove-it-works
+    #     - principle-redesign-from-first-principles
+    #     - principle-separate-before-serializing-shared-state
+    #     - principle-sequence-verifiable-units
+    #     - principle-subtract-before-you-add
+    #     - principle-test-behavior-not-implementation
+    #     - principle-type-system-discipline
+    #     - recall
+    #     - reflect
+    #     - reframe
+    #     - setup-pstack
+    #     - sharpen
+    #     - show-me-your-work
+    #     - statechart
+    #     - swarm
+    #     - technical-writing
+    #     - typescript-best-practices
+    #     - unslop
+    #     - why
+    #   renamed_skills:
+    #     - name: tdd
+    #       as: pstack-tdd
+    #     - name: teach
+    #       as: pstack-teach
+
+packages:
+  delta_version: "0.18.2"
+  darwin: [git, tmux, tig, bit-git, curl, asdf, zsh, coreutils, neovim, ripgrep, fd, gcc, fzf, bats, tree, the_silver_searcher, git-delta, less, gh, black]
+  linux: [zsh, tmux, git, curl, wget, unzip, build-essential, fd-find, bat, fzf, tig, ripgrep, bats, neovim, tree, silversearcher-ag, gh, pipx]

@@ -50,6 +50,53 @@ init: ## Auto-detect environment and initialize dotfiles via chezmoi
 update: ## Sync current directory changes to dotfiles via chezmoi
 	chezmoi apply --source "$(PWD)"
 
+.PHONY: update-ai
+update-ai: ## Update global AI tools (npm globals, npx skills, and Antigravity plugins)
+	@set -e; \
+	if command -v chezmoi >/dev/null 2>&1; then \
+		CHEZMOI_BIN=$$(command -v chezmoi); \
+	elif [ -x "$(HOME)/bin/chezmoi" ]; then \
+		CHEZMOI_BIN="$(HOME)/bin/chezmoi"; \
+	else \
+		echo "Error: chezmoi not found (required to read .chezmoidata.yaml)"; exit 1; \
+	fi; \
+	if command -v npm >/dev/null 2>&1; then \
+		NPM_PKGS=$$($$CHEZMOI_BIN execute-template --init --source "$(CURDIR)" --override-data-file "$(CURDIR)/.chezmoidata.yaml" '{{ range .ai_tools.npm_globals }}{{ . }}@latest {{ end }}'); \
+		if [ -n "$$NPM_PKGS" ]; then \
+			echo ">>> Updating npm global packages: $$NPM_PKGS"; \
+			npm install -g $$NPM_PKGS; \
+		fi; \
+		if command -v codegraph >/dev/null 2>&1; then \
+			echo ">>> Refreshing CodeGraph MCP configs..."; \
+			codegraph install --refresh || echo "Warning: Failed to refresh CodeGraph MCP"; \
+		fi; \
+	else \
+		echo "Warning: npm not found, skipping npm global packages."; \
+	fi; \
+	if command -v npx >/dev/null 2>&1; then \
+		echo ">>> Updating global npx skills..."; \
+		npx -y skills update -g -y; \
+	else \
+		echo "Warning: npx not found, skipping npx skills."; \
+	fi; \
+	AGY_BIN=""; \
+	if command -v agy >/dev/null 2>&1; then \
+		AGY_BIN=$$(command -v agy); \
+	elif [ -x "$(HOME)/.local/bin/agy" ]; then \
+		AGY_BIN="$(HOME)/.local/bin/agy"; \
+	fi; \
+	if [ -n "$$AGY_BIN" ]; then \
+		echo ">>> Updating Antigravity plugins..."; \
+		for url in $$($$CHEZMOI_BIN execute-template --init --source "$(CURDIR)" --override-data-file "$(CURDIR)/.chezmoidata.yaml" '{{ range .antigravity.plugins }}{{ . }} {{ end }}'); do \
+			name=$$(basename "$$url" .git); \
+			echo "  Updating $$name ($$url)..."; \
+			"$$AGY_BIN" plugin install "$$url" || { "$$AGY_BIN" plugin uninstall "$$name" && "$$AGY_BIN" plugin install "$$url"; } || echo "Warning: Failed to update plugin $$url"; \
+		done; \
+	else \
+		echo "Warning: agy not found, skipping Antigravity plugins."; \
+	fi; \
+	echo ">>> AI tools update completed."
+
 .PHONY: clean
 clean: ## Remove files managed by chezmoi and clean up third-party directories
 	@echo "Looking for chezmoi binary..."

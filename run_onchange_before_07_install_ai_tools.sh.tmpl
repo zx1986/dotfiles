@@ -1,0 +1,92 @@
+#!/bin/bash
+set -e
+
+{{- if not (index . "is_offline") }}
+# === AI Tools Installation ===
+# Data-driven from .chezmoidata.yaml ai_tools section.
+# This script re-runs whenever the tool lists change (run_onchange).
+
+# --- npm global packages ---
+if command -v npm >/dev/null 2>&1; then
+  # Ensure npm global prefix is writable (system npm on Linux defaults to /usr/local)
+  npm_prefix="$(npm config get prefix 2>/dev/null || true)"
+  if [ -n "$npm_prefix" ] && { [ ! -w "$npm_prefix" ] || { [ -d "$npm_prefix/lib/node_modules" ] && [ ! -w "$npm_prefix/lib/node_modules" ]; }; }; then
+    echo "Configuring npm global prefix to $HOME/.local..."
+    mkdir -p "$HOME/.local/bin" "$HOME/.local/lib/node_modules"
+    npm config set prefix "$HOME/.local"
+  fi
+  export PATH="$HOME/.local/bin:$PATH"
+
+  echo "Installing npm global packages..."
+  {{- range .ai_tools.npm_globals }}
+  if ! npm list -g --depth=0 "{{ . }}" >/dev/null 2>&1; then
+    echo "  Installing {{ . }}..."
+    npm install -g "{{ . }}"
+  else
+    echo "  {{ . }} already installed."
+  fi
+  {{- end }}
+
+  if command -v codegraph >/dev/null 2>&1; then
+    echo "Configuring CodeGraph MCP for detected agents..."
+    codegraph install --yes || echo "Warning: Failed to configure CodeGraph MCP"
+  fi
+else
+  echo "Warning: npm not found, skipping npm global packages."
+fi
+
+# --- npx skills (declarative sync) ---
+if command -v npx >/dev/null 2>&1; then
+  echo "Syncing npx skills..."
+  SKILLS_DIR="$HOME/.agents/skills"
+  mkdir -p "$SKILLS_DIR"
+
+  {{- range .ai_tools.npx_skills }}
+  {{- $repo := .repo }}
+  missing_skills=()
+  {{- range .skills }}
+  if [ ! -d "$SKILLS_DIR/{{ . }}" ] && [ ! -d "$HOME/.gemini/config/skills/{{ . }}" ]; then
+    missing_skills+=("{{ . }}")
+  fi
+  {{- end }}
+  if [ ${#missing_skills[@]} -gt 0 ]; then
+    echo "  Installing missing skills from {{ $repo }}: ${missing_skills[*]}..."
+    npx -y skills add "{{ $repo }}" -g -a antigravity-cli -s "${missing_skills[@]}" --full-depth -y || echo "Warning: Failed to install skills from {{ $repo }}"
+  else
+    echo "  All skills from {{ $repo }} already installed."
+  fi
+  {{- with index . "renamed_skills" }}
+  {{- range . }}
+  if [ ! -d "$SKILLS_DIR/{{ .as }}" ] && [ ! -d "$HOME/.gemini/config/skills/{{ .as }}" ]; then
+    echo "  Installing renamed skill {{ .name }} as {{ .as }} from {{ $repo }}..."
+    npx -y skills add "{{ $repo }}" -g -a antigravity-cli -s "{{ .name }}" --rename "{{ .as }}" --full-depth -y || echo "Warning: Failed to install renamed skill {{ .name }} from {{ $repo }}"
+  else
+    echo "  Renamed skill {{ .as }} from {{ $repo }} already installed."
+  fi
+  {{- end }}
+  {{- end }}
+  {{- end }}
+
+  # Prune skills not declared in .chezmoidata.yaml
+  declared_skills=" {{ range .ai_tools.npx_skills }}{{ range .skills }}{{ . }} {{ end }}{{ with index . "renamed_skills" }}{{ range . }}{{ .as }} {{ end }}{{ end }}{{ end }}"
+  extra_skills=()
+  for dir in "$SKILLS_DIR"/*; do
+    [ -d "$dir" ] || continue
+    skill_name=$(basename "$dir")
+    case "$declared_skills" in
+      *" $skill_name "*) ;;
+      *) extra_skills+=("$skill_name") ;;
+    esac
+  done
+  if [ ${#extra_skills[@]} -gt 0 ]; then
+    echo "  Removing unlisted skills: ${extra_skills[*]}..."
+    npx -y skills remove -g -s "${extra_skills[@]}" -y || echo "Warning: Failed to remove unlisted skills"
+  fi
+else
+  echo "Warning: npx not found, skipping npx skills."
+fi
+
+echo "AI tools installation complete."
+{{- else }}
+echo "Offline mode: skipping AI tools installation."
+{{- end }}

@@ -20,6 +20,7 @@ make init
 |---|---|
 | `make init`   | **Initialize**: Install dependencies, setup chezmoi, and apply dotfiles. |
 | `make update` | **Update (Main Workflow)**: Sync current directory changes to your system. |
+| `make update-ai` | **Update AI Tools**: Upgrade global npm AI packages, npx skills, and Antigravity plugins. |
 | `make clean`  | **Cleanup**: Remove chezmoi managed links and third-party tool directories. |
 
 ---
