@@ -14,3 +14,7 @@ __MACOSX
 
 .rvmrc
 .ruby-version
+
+# Local AI agent tool artifacts
+.codegraph/
+.archify/

@@ -22,6 +22,8 @@ check "asdf versions script runs asdf install" "grep -q 'asdf install' \$TMP_HOM
 check "agy skills.json rendered" "[[ -f \$TMP_HOME/.gemini/config/skills.json ]]"
 check "agy skills.json mounts ~/.agents/skills" "grep -q '~/.agents/skills' \$TMP_HOME/.gemini/config/skills.json"
 check ".codegraph directory is ignored by chezmoi" "[[ ! -d \$TMP_HOME/.codegraph ]]"
+check "global .gitignore ignores .codegraph/" "grep -qx '.codegraph/' \$TMP_HOME/.gitignore"
+check "global .gitignore ignores .archify/" "grep -qx '.archify/' \$TMP_HOME/.gitignore"
 check "GEMINI.md rendered" "[[ -f \$TMP_HOME/.gemini/GEMINI.md ]]"
 check "Codex AGENTS.md rendered" "[[ -f \$TMP_HOME/.codex/AGENTS.md ]]"
 check "Claude CLAUDE.md rendered" "[[ -f \$TMP_HOME/.claude/CLAUDE.md ]]"
