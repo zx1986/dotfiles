@@ -7,3 +7,4 @@ check "black installed via pipx" "grep -q 'pipx install black' \$TMP_HOME/00_ins
 check "Node.js LTS installed via NodeSource" "grep -q 'deb.nodesource.com/setup_lts.x' \$TMP_HOME/00_install_packages.sh"
 check "Font installation script rendered" "grep -q 'JetBrainsMono' \$TMP_HOME/after_install_fonts.sh"
 check "Font version is correct" "grep -q 'version=\"v3.2.1\"' \$TMP_HOME/after_install_fonts.sh"
+check "antigravity installation script is empty when offline" "[[ -z \$(chezmoi execute-template -f --init --source . --override-data-file .chezmoidata.yaml --override-data '{\"is_offline\": true, \"chezmoi\": {\"os\": \"linux\"}}' run_onchange_before_06_install_antigravity.sh.tmpl | tr -d '[:space:]') ]]"
