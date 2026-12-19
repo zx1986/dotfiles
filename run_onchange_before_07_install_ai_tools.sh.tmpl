@@ -8,6 +8,15 @@ set -e
 
 # --- npm global packages ---
 if command -v npm >/dev/null 2>&1; then
+  # Ensure npm global prefix is writable (system npm on Linux defaults to /usr/local)
+  npm_prefix="$(npm config get prefix 2>/dev/null || true)"
+  if [ -n "$npm_prefix" ] && { [ ! -w "$npm_prefix" ] || { [ -d "$npm_prefix/lib/node_modules" ] && [ ! -w "$npm_prefix/lib/node_modules" ]; }; }; then
+    echo "Configuring npm global prefix to $HOME/.local..."
+    mkdir -p "$HOME/.local/bin" "$HOME/.local/lib/node_modules"
+    npm config set prefix "$HOME/.local"
+  fi
+  export PATH="$HOME/.local/bin:$PATH"
+
   echo "Installing npm global packages..."
   {{- range .ai_tools.npm_globals }}
   if ! npm list -g --depth=0 "{{ . }}" >/dev/null 2>&1; then
