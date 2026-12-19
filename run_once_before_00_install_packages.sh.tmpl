@@ -63,6 +63,14 @@ if command -v apt-get >/dev/null; then
     echo "Installing black via pipx..."
     pipx install black
   fi
+
+  # --- Install Node.js LTS via NodeSource ---
+  NODE_MAJOR=$(node -v 2>/dev/null | sed 's/^v\([0-9]*\).*/\1/' || true)
+  if [ -z "$NODE_MAJOR" ] || [ "$NODE_MAJOR" -lt 22 ]; then
+    echo "Installing Node.js LTS via NodeSource..."
+    curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -
+    sudo apt-get install -y nodejs
+  fi
 fi
 
 # --- Install asdf ---
