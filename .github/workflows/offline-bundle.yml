@@ -1,0 +1,70 @@
+name: Ubuntu 24.04 Offline OCI Bundle
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-test-publish:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install chezmoi
+        run: sh -c "$(curl -fsLS https://get.chezmoi.io)" -- -b /usr/local/bin
+
+      - name: Run template simulation tests
+        run: make test
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build offline OCI asset image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/ubuntu/Dockerfile
+          platforms: linux/amd64
+          load: true
+          tags: dotfiles-offline:ubuntu-24.04
+          build-args: |
+            GIT_SHA=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Run two-phase offline E2E tests
+        run: bash tests/e2e_offline.sh dotfiles-offline:ubuntu-24.04
+
+      - name: Log in to GHCR
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push OCI bundle image to GHCR
+        if: github.event_name != 'pull_request'
+        run: |
+          OWNER="$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')"
+          SHORT_SHA="$(echo "${{ github.sha }}" | cut -c1-7)"
+          IMAGE_BASE="ghcr.io/${OWNER}/dotfiles-offline"
+
+          docker tag dotfiles-offline:ubuntu-24.04 "${IMAGE_BASE}:ubuntu-24.04"
+          docker tag dotfiles-offline:ubuntu-24.04 "${IMAGE_BASE}:ubuntu-24.04-${SHORT_SHA}"
+          docker tag dotfiles-offline:ubuntu-24.04 "${IMAGE_BASE}:latest"
+
+          docker push "${IMAGE_BASE}:ubuntu-24.04"
+          docker push "${IMAGE_BASE}:ubuntu-24.04-${SHORT_SHA}"
+          docker push "${IMAGE_BASE}:latest"

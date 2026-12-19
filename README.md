@@ -1,6 +1,6 @@
 # xProfile — Dotfiles
 
-Managed with [chezmoi](https://www.chezmoi.io/). Supports macOS and Ubuntu 22.04, with NvChad v2.5, AI tooling & agent skills, and Ubuntu offline bundle support.
+Managed with [chezmoi](https://www.chezmoi.io/). Supports macOS and Ubuntu (22.04/24.04 LTS), with NvChad v2.5, AI tooling & agent skills, and an Ubuntu 24.04 OCI offline bundle designed for private-Nexus environments.
 
 ---
 
@@ -25,8 +25,8 @@ make init
 | `make test-linux` | **Test (Linux)**: Run Linux rendering simulation tests. |
 | `make test-macos` | **Test (macOS)**: Run macOS rendering simulation tests. |
 | `make health` | **Health Check**: Run live environment health checks with `bats` (`tests/health_check.bats`). |
-| `make bundle-offline` | **Offline Bundle**: Build the Ubuntu 22.04 offline installation tarball (`dist/xProfile-offline.tar.gz`) using Docker. |
-| `make clean-offline` | **Clean Bundle**: Remove generated offline bundles (`dist/`). |
+| `make build-offline` | **Offline Image**: Build the Ubuntu 24.04 offline OCI asset image (`dotfiles-offline:ubuntu-24.04`). |
+| `make test-offline-e2e` | **Offline E2E**: Build the offline image and run the two-phase simulated Nexus + `--network none` E2E verification. |
 | `make krew` | **Kubernetes (krew)**: Install `kubectl krew` and curated plugins. |
 | `make helm` | **Kubernetes (helm)**: Install `helm` via `asdf` and curated helm plugins. |
 | `make iterm` | **iTerm2**: Install shell integration and utilities (`imgcat`, `imgls`). |
@@ -53,29 +53,30 @@ make init
 
 ---
 
-## 📦 Ubuntu Offline Installation
+## 📦 Ubuntu 24.04 Offline Installation (OCI + Private Nexus)
 
-Build a self-contained offline bundle on an internet-connected host with Docker:
+Offline mode separates responsibilities across three layers so no SSH private keys or build-time home paths ever enter the image:
 
-```sh
-make bundle-offline
-```
+1. **Private Nexus (APT)** provides standard Ubuntu 24.04 packages declared in `.chezmoidata.yaml` (`offline.apt_packages`, including `black`, `nodejs`, `zsh`, `tmux`, `fzf`, `ripgrep`, `bats`, etc.).
+2. **GHCR OCI Asset Image** (`ghcr.io/zx1986/dotfiles-offline:ubuntu-24.04`, built & E2E-tested via GitHub Actions) ships only stateless GitHub-only assets: `chezmoi`, Neovim tarball, `git-delta` & `gh` `.deb` packages, clean dotfiles source, Prezto (+ `contrib`), Oh My Tmux (+ TPM & plugins), pre-warmed NvChad/Lazy/Treesitter/Mason LSPs, Nerd Fonts, `install.sh`, `manifest.env`, and `SHA256SUMS`.
+3. **Target host** generates its own symlinks, persistent `is_offline = true` chezmoi config, and unique `~/.ssh/id_ed25519`.
 
-This generates `dist/xProfile-offline.tar.gz`, containing:
-- Pre-downloaded `.deb` packages derived from `.chezmoidata.yaml` (`packages.linux` and `git-delta`)
-- Neovim Linux tarball (`v0.10.0`)
-- Home snapshot with pre-warmed Lazy plugins, compiled Treesitter parsers, and Mason LSPs (`lua-language-server`, `stylua`, `html-lsp`, `css-lsp`, `prettier`), with `agy` and `.gemini` purged
-- `chezmoi` binary and `install.sh`
-
-Deploy on an air-gapped Ubuntu 22.04 host:
+Deploy on an air-gapped Ubuntu 24.04 host (with Docker and internal APT/Nexus access):
 
 ```sh
-tar -xzf xProfile-offline.tar.gz
-sudo ./install.sh            # auto-detects SUDO_USER or current user
-sudo ./install.sh -u <user>  # or specify target username explicitly
+# 1. Export static bundle from OCI image (no --privileged required)
+docker run --rm --user "$(id -u):$(id -g)" -v /tmp/dotfiles-offline:/out ghcr.io/zx1986/dotfiles-offline:ubuntu-24.04
+
+# 2. Verify checksums, install APT/deb packages, extract assets, and apply dotfiles
+sudo /tmp/dotfiles-offline/install.sh -u <user>   # omit -u to auto-detect SUDO_USER; add --skip-apt if pre-installed
 ```
 
-`install.sh` extracts the snapshot with proper ownership and applies dotfiles with `is_offline: true`, automatically skipping internet-dependent installers (Antigravity, AI tools, `asdf`, and apt/brew installs).
+Build and verify locally:
+
+```sh
+make build-offline      # Build dotfiles-offline:ubuntu-24.04
+make test-offline-e2e   # Run Phase 0 (secret/checksum audit) + Phase 1 (simulated Nexus) + Phase 2 (--network none bats)
+```
 
 ---
 
@@ -83,13 +84,14 @@ sudo ./install.sh -u <user>  # or specify target username explicitly
 
 ```text
 dotfiles/
-├── .chezmoidata.yaml                                 # Central manifest (packages, fonts, user, AI tools)
-├── Makefile                                          # Entry point for init, updates, tests, and offline bundle
+├── .github/workflows/offline-bundle.yml              # CI build, E2E verification, and GHCR publish
+├── .chezmoidata.yaml                                 # Central manifest (packages, fonts, user, AI tools, offline)
+├── Makefile                                          # Entry point for init, updates, tests, and offline OCI image
 ├── dot_*                                             # Dotfiles managed by chezmoi
 ├── dot_zshrc.tmpl                                    # OS-aware zsh configuration
 ├── dot_gitconfig.tmpl                                # OS-aware Git configuration (delta, aliases, LFS)
 ├── dot_gitignore                                     # Global gitignore (incl. .codegraph/, .archify/)
-├── dot_tmux.conf.local                               # Oh My Tmux customizations & TPM plugins
+├── dot_tmux.conf.local.tmpl                          # Oh My Tmux customizations & TPM plugins (offline-aware)
 ├── dot_tool-versions                                 # asdf tool versions
 ├── dot_config/nvim/                                  # NvChad v2.5 overrides (lua/...)
 ├── dot_config/zsh/parts/                             # Modular zsh plugins
@@ -104,9 +106,9 @@ dotfiles/
 ├── run_onchange_before_06_install_antigravity.sh.tmpl # Antigravity CLI & plugins (skipped when offline)
 ├── run_onchange_before_07_install_ai_tools.sh.tmpl   # npm AI globals, CodeGraph MCP, declarative npx skills
 ├── run_onchange_after_01_install_asdf_versions.sh.tmpl # asdf plugin & .tool-versions install
-├── docker/ubuntu/                                    # Offline bundle Dockerfile & install_offline.sh
+├── docker/ubuntu/                                    # OCI offline asset Dockerfile, entrypoint.sh, install_offline.sh
 ├── docs/                                             # AI skills workflow & agent architecture docs
-└── tests/                                            # Simulation test suites & bats health checks
+└── tests/                                            # Simulation suites, air-gapped E2E script, bats health checks
 ```
 
 ---

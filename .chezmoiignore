@@ -13,3 +13,4 @@ tests/
 .env.example
 .codegraph/
 .archify/
+.github/
