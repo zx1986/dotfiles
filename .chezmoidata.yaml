@@ -130,6 +130,11 @@ ai_tools:
         - typescript-best-practices
         - unslop
         - why
+      renamed_skills:
+        - name: tdd
+          as: pstack-tdd
+        - name: teach
+          as: pstack-teach
 
 packages:
   delta_version: "0.18.2"

@@ -37,6 +37,7 @@ if command -v npx >/dev/null 2>&1; then
   mkdir -p "$SKILLS_DIR"
 
   {{- range .ai_tools.npx_skills }}
+  {{- $repo := .repo }}
   missing_skills=()
   {{- range .skills }}
   if [ ! -d "$SKILLS_DIR/{{ . }}" ] && [ ! -d "$HOME/.gemini/config/skills/{{ . }}" ]; then
@@ -44,15 +45,25 @@ if command -v npx >/dev/null 2>&1; then
   fi
   {{- end }}
   if [ ${#missing_skills[@]} -gt 0 ]; then
-    echo "  Installing missing skills from {{ .repo }}: ${missing_skills[*]}..."
-    npx -y skills add "{{ .repo }}" -g -a antigravity-cli -s "${missing_skills[@]}" --full-depth -y || echo "Warning: Failed to install skills from {{ .repo }}"
+    echo "  Installing missing skills from {{ $repo }}: ${missing_skills[*]}..."
+    npx -y skills add "{{ $repo }}" -g -a antigravity-cli -s "${missing_skills[@]}" --full-depth -y || echo "Warning: Failed to install skills from {{ $repo }}"
   else
-    echo "  All skills from {{ .repo }} already installed."
+    echo "  All skills from {{ $repo }} already installed."
   fi
+  {{- with index . "renamed_skills" }}
+  {{- range . }}
+  if [ ! -d "$SKILLS_DIR/{{ .as }}" ] && [ ! -d "$HOME/.gemini/config/skills/{{ .as }}" ]; then
+    echo "  Installing renamed skill {{ .name }} as {{ .as }} from {{ $repo }}..."
+    npx -y skills add "{{ $repo }}" -g -a antigravity-cli -s "{{ .name }}" --rename "{{ .as }}" --full-depth -y || echo "Warning: Failed to install renamed skill {{ .name }} from {{ $repo }}"
+  else
+    echo "  Renamed skill {{ .as }} from {{ $repo }} already installed."
+  fi
+  {{- end }}
+  {{- end }}
   {{- end }}
 
   # Prune skills not declared in .chezmoidata.yaml
-  declared_skills=" {{ range .ai_tools.npx_skills }}{{ range .skills }}{{ . }} {{ end }}{{ end }}"
+  declared_skills=" {{ range .ai_tools.npx_skills }}{{ range .skills }}{{ . }} {{ end }}{{ with index . "renamed_skills" }}{{ range . }}{{ .as }} {{ end }}{{ end }}{{ end }}"
   extra_skills=()
   for dir in "$SKILLS_DIR"/*; do
     [ -d "$dir" ] || continue
