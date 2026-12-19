@@ -26,6 +26,11 @@ if command -v npm >/dev/null 2>&1; then
     echo "  {{ . }} already installed."
   fi
   {{- end }}
+
+  if command -v codegraph >/dev/null 2>&1; then
+    echo "Configuring CodeGraph MCP for detected agents..."
+    codegraph install --yes || echo "Warning: Failed to configure CodeGraph MCP"
+  fi
 else
   echo "Warning: npm not found, skipping npm global packages."
 fi

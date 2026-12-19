@@ -66,6 +66,10 @@ update-ai: ## Update global AI tools (npm globals, npx skills, and Antigravity p
 			echo ">>> Updating npm global packages: $$NPM_PKGS"; \
 			npm install -g $$NPM_PKGS; \
 		fi; \
+		if command -v codegraph >/dev/null 2>&1; then \
+			echo ">>> Refreshing CodeGraph MCP configs..."; \
+			codegraph install --refresh || echo "Warning: Failed to refresh CodeGraph MCP"; \
+		fi; \
 	else \
 		echo "Warning: npm not found, skipping npm global packages."; \
 	fi; \
