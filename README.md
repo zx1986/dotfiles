@@ -21,6 +21,7 @@ make init
 | `make init` | **Initialize**: Auto-detect OS, install Homebrew/chezmoi, and apply dotfiles and setup scripts. |
 | `make update` | **Update (Main Workflow)**: Sync local directory changes via `chezmoi apply`. |
 | `make update-ai` | **Update AI Tools**: Upgrade global npm AI packages, refresh CodeGraph MCP configs (`codegraph install --refresh`), update global `npx skills`, and update Antigravity plugins. |
+| `make update-nvim` | **Update Neovim**: Sync and update Lazy.nvim plugins (`Lazy! sync`) and Mason registries (`MasonUpdate`) headlessly. |
 | `make test` | **Test**: Run all lightweight OS template rendering simulation tests (macOS + Linux). |
 | `make test-linux` | **Test (Linux)**: Run Linux rendering simulation tests. |
 | `make test-macos` | **Test (macOS)**: Run macOS rendering simulation tests. |
@@ -42,7 +43,7 @@ make init
     - **Antigravity CLI (`agy`)**: Installed with plugins (`obra/superpowers`, `DietrichGebert/ponytail`) via `run_onchange_before_06_install_antigravity.sh.tmpl`.
     - **CodeGraph (`@colbymchenry/codegraph`)**: Installed globally via npm and auto-configured for detected agents (`codegraph install --yes`, refreshed via `make update-ai`); manages agent instruction files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`) directly.
     - **Declarative `npx skills`**: Synced from `.chezmoidata.yaml` (`mattpocock/skills`, `vercel-labs/skills`, `tt-a1i/archify`) via `run_onchange_before_07_install_ai_tools.sh.tmpl` and mounted via `~/.gemini/config/skills.json`. (See [docs/ai-skills-workflow-guide.md](docs/ai-skills-workflow-guide.md) for daily workflow guidance.)
-- **Neovim**: Powered by [NvChad v2.5](https://nvchad.com/).
+- **Neovim**: Powered by [NvChad v2.5](https://nvchad.com/) (updated via `make update-nvim`; see [docs/nvchad-cheatsheet.md](docs/nvchad-cheatsheet.md) for keymaps including `flash.nvim` navigation and buffer/tab switching).
     - **Flash.nvim**: Modern, lightning-fast jump motion.
     - **EasyAlign**: Powerful text alignment tool.
     - **Treesitter & Mason LSP**: Configured for `lua-language-server`, `stylua`, `html-lsp`, `css-lsp`, and `prettier` (with parsers for `vim`, `lua`, `vimdoc`, `html`, `css`).
@@ -108,7 +109,7 @@ dotfiles/
 ├── run_onchange_before_07_install_ai_tools.sh.tmpl   # npm AI globals, CodeGraph MCP, declarative npx skills
 ├── run_onchange_after_01_install_asdf_versions.sh.tmpl # asdf plugin & .tool-versions install
 ├── docker/ubuntu/                                    # OCI offline asset Dockerfile, entrypoint.sh, install_offline.sh
-├── docs/                                             # AI skills workflow & agent architecture docs
+├── docs/                                             # NvChad cheat sheet, AI skills workflow & agent architecture docs
 └── tests/                                            # Simulation suites, air-gapped E2E script, bats health checks
 ```
 

@@ -97,6 +97,21 @@ update-ai: ## Update global AI tools (npm globals, npx skills, and Antigravity p
 	fi; \
 	echo ">>> AI tools update completed."
 
+.PHONY: update-nvim
+update-nvim: ## Update Neovim plugins (Lazy.nvim) and Mason registries
+	@set -e; \
+	if ! command -v nvim >/dev/null 2>&1; then \
+		echo "Error: nvim not found"; exit 1; \
+	fi; \
+	if [ ! -f "$(HOME)/.config/nvim/init.lua" ]; then \
+		echo "Error: $(HOME)/.config/nvim/init.lua not found. Run 'make init' first."; exit 1; \
+	fi; \
+	echo ">>> Updating Lazy.nvim plugins..."; \
+	nvim --headless "+Lazy! sync" +qa; \
+	echo ">>> Updating Mason registries..."; \
+	nvim --headless "+MasonUpdate" +qa; \
+	echo ">>> Neovim update completed."
+
 .PHONY: clean
 clean: ## Remove files managed by chezmoi and clean up third-party directories
 	@echo "Looking for chezmoi binary..."
