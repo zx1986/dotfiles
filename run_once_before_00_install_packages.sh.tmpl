@@ -19,17 +19,10 @@ brew install {{ .packages.darwin | join " " }}
 {{- end }}
 
 {{ else -}}
-# === Linux (Ubuntu 22.04): Online Install ===
+# === Linux (Ubuntu 24.04): Online Install ===
 
 {{- if not (index . "is_offline") }}
 if command -v apt-get >/dev/null; then
-  echo "Installing software-properties-common..."
-  sudo apt-get update -qq
-  sudo apt-get install -y software-properties-common
-
-  echo "Adding Neovim PPA..."
-  sudo add-apt-repository -y ppa:neovim-ppa/unstable
-
   echo "Installing GitHub CLI..."
   (type -p wget >/dev/null || (sudo apt update && sudo apt install wget -y)) \
       && sudo mkdir -p -m 755 /etc/apt/keyrings \
@@ -56,6 +49,56 @@ if command -v apt-get >/dev/null; then
     wget -q "${DELTA_URL}" -O "/tmp/${DELTA_DEB}"
     sudo dpkg -i "/tmp/${DELTA_DEB}"
     rm "/tmp/${DELTA_DEB}"
+  fi
+
+  # --- Install Neovim via official release tarball ---
+  NVIM_VERSION="{{ .packages.neovim_version }}"
+  case "$(uname -m)" in
+    x86_64) NVIM_ARCH="x86_64" ;;
+    aarch64|arm64) NVIM_ARCH="arm64" ;;
+    *) echo "Unsupported architecture for Neovim tarball: $(uname -m)" >&2; exit 1 ;;
+  esac
+  CURRENT_NVIM_VERSION=""
+  if [ -x /usr/local/bin/nvim ]; then
+    CURRENT_NVIM_VERSION=$(/usr/local/bin/nvim --version 2>/dev/null | head -n 1 | sed 's/^NVIM v//' || true)
+  fi
+  if [ "$CURRENT_NVIM_VERSION" != "$NVIM_VERSION" ]; then
+    if dpkg -s neovim >/dev/null 2>&1; then
+      echo "Removing APT neovim package to avoid shadowing /usr/local/bin/nvim..."
+      sudo apt-get remove -y neovim neovim-runtime || true
+    fi
+    NVIM_TAR="nvim-linux-${NVIM_ARCH}.tar.gz"
+    NVIM_URL="https://github.com/neovim/neovim/releases/download/v${NVIM_VERSION}/${NVIM_TAR}"
+    echo "Installing Neovim v${NVIM_VERSION} (${NVIM_ARCH}) to /usr/local..."
+    curl -fsSL "${NVIM_URL}" -o "/tmp/${NVIM_TAR}"
+    sudo rm -rf /usr/local/share/nvim /usr/local/lib/nvim /usr/local/bin/nvim
+    sudo tar --no-same-owner -C /usr/local -xzf "/tmp/${NVIM_TAR}" --strip-components=1
+    rm -f "/tmp/${NVIM_TAR}"
+  fi
+
+  # --- Install fzf via official release tarball ---
+  FZF_VERSION="{{ .packages.fzf_version }}"
+  case "$(uname -m)" in
+    x86_64) FZF_ARCH="amd64" ;;
+    aarch64|arm64) FZF_ARCH="arm64" ;;
+    *) echo "Unsupported architecture for fzf tarball: $(uname -m)" >&2; exit 1 ;;
+  esac
+  CURRENT_FZF_VERSION=""
+  if [ -x /usr/local/bin/fzf ]; then
+    CURRENT_FZF_VERSION=$(/usr/local/bin/fzf --version 2>/dev/null | awk '{print $1}' || true)
+  fi
+  if [ "$CURRENT_FZF_VERSION" != "$FZF_VERSION" ]; then
+    if dpkg -s fzf >/dev/null 2>&1; then
+      echo "Removing APT fzf package to avoid shadowing /usr/local/bin/fzf..."
+      sudo apt-get remove -y fzf || true
+    fi
+    FZF_TAR="fzf-${FZF_VERSION}-linux_${FZF_ARCH}.tar.gz"
+    FZF_URL="https://github.com/junegunn/fzf/releases/download/v${FZF_VERSION}/${FZF_TAR}"
+    echo "Installing fzf v${FZF_VERSION} (${FZF_ARCH}) to /usr/local/bin..."
+    curl -fsSL "${FZF_URL}" -o "/tmp/${FZF_TAR}"
+    sudo tar --no-same-owner -C /usr/local/bin -xzf "/tmp/${FZF_TAR}" fzf
+    sudo chmod 0755 /usr/local/bin/fzf
+    rm -f "/tmp/${FZF_TAR}"
   fi
 
   # --- Install black via pipx ---

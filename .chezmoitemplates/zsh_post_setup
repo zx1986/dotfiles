@@ -91,54 +91,17 @@ compdef _aws_profiles asp
 
 # fzf
 if command -v fzf >/dev/null; then
-  # Dynamic detection for brew/apt installs
-  () {
-    # Check legacy/manual install file first
-    if [ -f ~/.fzf.zsh ]; then
-      source ~/.fzf.zsh
-      return
+  _fzf_init="$(fzf --zsh 2>/dev/null || true)"
+  if [[ -n "$_fzf_init" ]]; then
+    if [[ -t 0 ]]; then
+      eval "$_fzf_init"
+    else
+      # Non-TTY interactive shells (e.g. CI/bats/ssh cmd) may emit
+      # "(eval):1: can't change option: zle" when fzf restores options.
+      eval "$_fzf_init" 2>/dev/null
     fi
-
-    local fzf_shell_paths=(
-      "/opt/homebrew/opt/fzf/shell"      # Homebrew (Apple Silicon)
-      "/usr/local/opt/fzf/shell"         # Homebrew (Intel)
-      "/usr/share/doc/fzf/examples"      # Ubuntu/Debian
-      "$HOME/.fzf/shell"                 # Manual git clone
-      "$HOME/.fzf"                       # Manual git clone (alt)
-      "$HOME/.config/fzf"                # Local cache
-    )
-
-    local found=false
-    for base in $fzf_shell_paths; do
-      if [ -f "$base/key-bindings.zsh" ]; then
-        if [[ -t 0 ]]; then
-          [ -f "$base/completion.zsh" ] && source "$base/completion.zsh"
-          source "$base/key-bindings.zsh"
-        else
-          # Non-TTY interactive shells (e.g. CI/bats/ssh cmd) trigger fzf's
-          # harmless "(eval):1: can't change option: zle" when restoring options.
-          [ -f "$base/completion.zsh" ] && source "$base/completion.zsh" 2>/dev/null
-          source "$base/key-bindings.zsh" 2>/dev/null
-        fi
-        found=true; break
-      fi
-    done
-
-    # Self-heal: Download if missing
-    if [ "$found" = false ]; then
-      local local_path="$HOME/.config/fzf"
-      mkdir -p "$local_path"
-      {{- if not (index . "is_offline") }}
-      if command -v curl >/dev/null; then
-        echo "fzf integration files missing. Downloading to $local_path..."
-        curl -fsSL -o "$local_path/completion.zsh" https://raw.githubusercontent.com/junegunn/fzf/master/shell/completion.zsh
-        curl -fsSL -o "$local_path/key-bindings.zsh" https://raw.githubusercontent.com/junegunn/fzf/master/shell/key-bindings.zsh
-        [ -f "$local_path/completion.zsh" ] && source "$local_path/completion.zsh"
-        [ -f "$local_path/key-bindings.zsh" ] && source "$local_path/key-bindings.zsh"
-      fi
-      {{- end }}
-    fi
-  }
+  fi
+  unset _fzf_init
 fi
 
 # z
