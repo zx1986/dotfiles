@@ -1,5 +1,7 @@
 .git/
 .github/
+.githooks/
+AGENTS.md
 .codegraph/
 .archify/
 .env

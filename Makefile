@@ -170,6 +170,11 @@ iterm: ## 配置 iTerm
 	curl -L https://iterm2.com/utilities/imgls -o /usr/local/bin/imgls
 	chmod a+x /usr/local/bin/*
 
+.PHONY: install-hooks
+install-hooks: ## Enable repository git hooks (.githooks/pre-commit)
+	git config core.hooksPath .githooks
+	@echo "Git hooks enabled (core.hooksPath=.githooks)"
+
 .PHONY: test
 test: test-macos test-linux ## Run all simulation tests
 

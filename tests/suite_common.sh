@@ -35,6 +35,18 @@ check "agy skills.json rendered" "[[ -f \$TMP_HOME/.gemini/config/skills.json ]]
 check "agy skills.json mounts ~/.agents/skills" "grep -q '~/.agents/skills' \$TMP_HOME/.gemini/config/skills.json"
 check ".codegraph directory is ignored by chezmoi" "[[ ! -d \$TMP_HOME/.codegraph ]]"
 check ".github directory is ignored by chezmoi" "[[ ! -d \$TMP_HOME/.github ]]"
+check ".githooks directory is ignored by chezmoi" "[[ ! -d \$TMP_HOME/.githooks ]]"
+check "AGENTS.md is ignored by chezmoi" "[[ ! -f \$TMP_HOME/AGENTS.md ]]"
+check "no private keys tracked in repository" "bash scripts/check_private_keys.sh --tracked"
+check "private key scanner blocks key filenames and headers" "(
+  mkdir -p \"\$TMP_HOME/key-scan-test\" &&
+  touch \"\$TMP_HOME/key-scan-test/id_ed25519\" &&
+  printf '%s %s %s\n' '-----BEGIN' 'OPENSSH PRIVATE' 'KEY-----' > \"\$TMP_HOME/key-scan-test/innocent.txt\" &&
+  echo 'just normal text' > \"\$TMP_HOME/key-scan-test/clean.txt\" &&
+  ! bash scripts/check_private_keys.sh --file \"\$TMP_HOME/key-scan-test/id_ed25519\" 2>/dev/null &&
+  ! bash scripts/check_private_keys.sh --file \"\$TMP_HOME/key-scan-test/innocent.txt\" 2>/dev/null &&
+  bash scripts/check_private_keys.sh --file \"\$TMP_HOME/key-scan-test/clean.txt\"
+)"
 check "global .gitignore ignores .codegraph/" "grep -qx '.codegraph/' \$TMP_HOME/.gitignore"
 check "global .gitignore ignores .archify/" "grep -qx '.archify/' \$TMP_HOME/.gitignore"
 check "Makefile exposes update-ai in help" "make help | grep -q 'update-ai'"
