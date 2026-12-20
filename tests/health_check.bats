@@ -145,12 +145,12 @@
   [ "$status" -eq 0 ]
 }
 
-@test "curated agent skills are installed in ~/.agents/skills (online mode)" {
+@test "curated agent skills are installed (online mode)" {
   if [[ "${OFFLINE_MODE:-0}" = "1" ]]; then
     skip "AI tools are excluded in offline mode"
   fi
-  [ -d "$HOME/.agents/skills/tdd" ]
-  [ -d "$HOME/.agents/skills/find-skills" ]
+  [ -d "$HOME/.agents/skills/tdd" ] || [ -d "$HOME/.gemini/config/skills/tdd" ]
+  [ -d "$HOME/.agents/skills/find-skills" ] || [ -d "$HOME/.gemini/config/skills/find-skills" ]
 }
 
 @test "tmux offline config disables plugin auto-update (offline mode)" {
