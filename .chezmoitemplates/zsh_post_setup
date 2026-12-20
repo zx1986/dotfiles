@@ -5,30 +5,6 @@ if [ -f ~/.env ]; then
   set +a
 fi
 
-# asdf
-{{ if eq .chezmoi.os "darwin" -}}
-if [ $commands[asdf] ]; then
-  if [ -f "$(brew --prefix asdf)/libexec/asdf.sh" ]; then
-    asdf() {
-      unfunction "$0"
-      source $(brew --prefix asdf)/libexec/asdf.sh
-      $0 "$@"
-    }
-  elif [ -f "$(brew --prefix asdf)/asdf.sh" ]; then
-    asdf() {
-      unfunction "$0"
-      source $(brew --prefix asdf)/asdf.sh
-      $0 "$@"
-    }
-  fi
-fi
-{{ else -}}
-if [ -f "$HOME/.asdf/asdf.sh" ]; then
-  . "$HOME/.asdf/asdf.sh"
-  fpath=(${ASDF_DIR}/completions $fpath)
-fi
-{{ end -}}
-
 # Atuin
 # eval "$(atuin init zsh)"
 
@@ -150,13 +126,6 @@ fi
 
 # Kubernetes
 kcdebug() { kubectl run -i --rm --tty debug --image=alpine --restart=Never -- sh }
-if [ $commands[kubectl] ]; then
-  kubectl() {
-    unfunction "$0"
-    source <(kubectl completion zsh)
-    $0 "$@"
-  }
-fi
 
 # Helm
 if [ $commands[helm] ]; then
@@ -168,8 +137,11 @@ if [ $commands[helm] ]; then
 fi
 
 {{ if eq .chezmoi.os "darwin" -}}
-# iTerm
-[ -f ~/.iterm2_shell_integration.zsh ] && source ~/.iterm2_shell_integration.zsh
+# iTerm2 shell integration (only load inside iTerm2; cache hostname to avoid `hostname -f` fork)
+if [[ "$TERM_PROGRAM" == "iTerm.app" && -f ~/.iterm2_shell_integration.zsh ]]; then
+  : "${iterm2_hostname:=$HOST}"
+  source ~/.iterm2_shell_integration.zsh
+fi
 {{ end -}}
 
 # Custom Alias

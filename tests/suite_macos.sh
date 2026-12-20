@@ -5,3 +5,6 @@ check "fzf in brew install list" "grep -q 'brew install.*fzf' \$TMP_HOME/00_inst
 check "gh in brew install list" "grep -E -q 'brew install.*\bgh\b' \$TMP_HOME/00_install_packages.sh"
 check "black in brew install list" "grep -E -q 'brew install.*\bblack\b' \$TMP_HOME/00_install_packages.sh"
 check "Font installation skipped on macOS (custom script)" "grep -q 'Skipping font installation' \$TMP_HOME/after_install_fonts.sh"
+check "asdf not in brew install list" "! grep -E -q 'brew install.*\basdf\b' \$TMP_HOME/00_install_packages.sh"
+check ".zshrc does not fork brew shellenv" "! grep -q 'eval.*brew shellenv' \$TMP_HOME/.zshrc"
+check ".zshrc guards iTerm2 shell integration with TERM_PROGRAM" "grep -q 'TERM_PROGRAM.*iTerm\.app' \$TMP_HOME/.zshrc"
