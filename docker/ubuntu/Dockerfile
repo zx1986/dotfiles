@@ -37,12 +37,17 @@ RUN set -eu; \
 RUN set -eu; \
     CHEZMOI="/bundle/bin/chezmoi"; \
     tmpl() { "$CHEZMOI" execute-template --init --source /src/meta --override-data-file /src/meta/.chezmoidata.yaml "$1"; }; \
-    NVIM_VERSION="$(tmpl '{{ .offline.neovim_version }}')"; \
+    NVIM_VERSION="$(tmpl '{{ .packages.neovim_version }}')"; \
+    FZF_VERSION="$(tmpl '{{ .packages.fzf_version }}')"; \
     GH_VERSION="$(tmpl '{{ .offline.gh_version }}')"; \
     DELTA_VERSION="$(tmpl '{{ .packages.delta_version }}')"; \
     tmpl '{{ range .offline.apt_packages }}{{ . }}{{ "\n" }}{{ end }}' | sed '/^$/d' > /bundle/apt-packages.txt; \
     curl -fsSL "https://github.com/neovim/neovim/releases/download/v${NVIM_VERSION}/nvim-linux-x86_64.tar.gz" -o /bundle/bin/nvim-linux-x86_64.tar.gz; \
     tar --no-same-owner -C /usr/local -xzf /bundle/bin/nvim-linux-x86_64.tar.gz --strip-components=1; \
+    curl -fsSL "https://github.com/junegunn/fzf/releases/download/v${FZF_VERSION}/fzf-${FZF_VERSION}-linux_amd64.tar.gz" -o /tmp/fzf.tar.gz; \
+    tar --no-same-owner -C /bundle/bin -xzf /tmp/fzf.tar.gz fzf; \
+    chmod 0755 /bundle/bin/fzf; \
+    rm -f /tmp/fzf.tar.gz; \
     curl -fsSL "https://github.com/dandavison/delta/releases/download/${DELTA_VERSION}/git-delta_${DELTA_VERSION}_amd64.deb" -o "/bundle/packages/git-delta_${DELTA_VERSION}_amd64.deb"; \
     curl -fsSL "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_amd64.deb" -o "/bundle/packages/gh_${GH_VERSION}_linux_amd64.deb"
 
@@ -217,16 +222,6 @@ tar -czf /bundle/assets/nvim.tar.gz -C "$HOME" .config/nvim .local/share/nvim
 rm -rf "$HOME"
 EOF
 
-# Extract fzf zsh shell integration directly from Ubuntu 24.04's fzf .deb to match APT version (0.44.1)
-# (Ubuntu minimal/container images exclude /usr/share/doc/fzf/examples via dpkg.cfg.d)
-RUN set -eu; \
-    mkdir -p /tmp/stage-fzf/.config/fzf /tmp/fzf-deb; \
-    (cd /tmp/fzf-deb && apt-get update && apt-get download fzf && dpkg-deb --fsys-tarfile fzf_*.deb | tar -xf - ./usr/share/doc/fzf/examples/completion.zsh ./usr/share/doc/fzf/examples/key-bindings.zsh); \
-    cp /tmp/fzf-deb/usr/share/doc/fzf/examples/completion.zsh /tmp/stage-fzf/.config/fzf/; \
-    cp /tmp/fzf-deb/usr/share/doc/fzf/examples/key-bindings.zsh /tmp/stage-fzf/.config/fzf/; \
-    tar -czf /bundle/assets/fzf.tar.gz -C /tmp/stage-fzf .config/fzf; \
-    rm -rf /tmp/stage-fzf /tmp/fzf-deb /var/lib/apt/lists/*
-
 # Download Nerd Fonts declared in .chezmoidata.yaml
 RUN set -eu; \
     CHEZMOI="/bundle/bin/chezmoi"; \
@@ -270,7 +265,8 @@ RUN set -eu; \
       echo "GIT_SHA=${GIT_SHA}"; \
       echo "BUILD_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)"; \
       echo "UBUNTU_VERSION=$(tmpl '{{ .offline.ubuntu_version }}')"; \
-      echo "NEOVIM_VERSION=$(tmpl '{{ .offline.neovim_version }}')"; \
+      echo "NEOVIM_VERSION=$(tmpl '{{ .packages.neovim_version }}')"; \
+      echo "FZF_VERSION=$(tmpl '{{ .packages.fzf_version }}')"; \
       echo "GH_VERSION=$(tmpl '{{ .offline.gh_version }}')"; \
       echo "DELTA_VERSION=$(tmpl '{{ .packages.delta_version }}')"; \
       echo "CHEZMOI_VERSION=$(tmpl '{{ .offline.chezmoi_version }}')"; \
