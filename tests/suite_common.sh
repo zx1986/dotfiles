@@ -6,6 +6,14 @@ check ".zshrc contains fzf_shell_paths" "grep -q 'fzf_shell_paths' \$TMP_HOME/.z
 # Add some checks for directories we expect to exist
 check ".tmux.conf.local exists" "[[ -f \$TMP_HOME/.tmux.conf.local ]]"
 check "antigravity installation script rendered" "[[ -f \$TMP_HOME/06_install_antigravity.sh ]]"
+check "all non-empty rendered run scripts start with a valid shebang (#!)" "(
+  for f in run_*.sh.tmpl; do
+    target=\$(echo \"\$f\" | sed -E 's/^run_(once|onchange|always)_(before_)?//; s/\.tmpl\$//')
+    if [ -s \"\$TMP_HOME/\$target\" ]; then
+      head -n 1 \"\$TMP_HOME/\$target\" | grep -q '^#!/' || exit 1
+    fi
+  done
+)"
 check "antigravity installation script installs superpowers" "grep -q 'obra/superpowers' \$TMP_HOME/06_install_antigravity.sh"
 check "antigravity installation script installs ponytail" "grep -q 'DietrichGebert/ponytail' \$TMP_HOME/06_install_antigravity.sh"
 check "antigravity installation script does not install mattpocock/skills as plugin" "! grep -q 'mattpocock/skills' \$TMP_HOME/06_install_antigravity.sh"
