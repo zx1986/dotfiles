@@ -19,7 +19,7 @@
 | `<C-s>` | Normal | 存檔（`:w`） |
 | `<C-c>` | Normal | 複製整份檔案到系統剪貼簿（`:%y+`） |
 | `<leader>n` | Normal | 切換絕對行號（`set nu!`） |
-| `<leader>rn` | Normal | 切換相對行號（`dot_config/nvim/lua/options.lua` 預設開啟 `relativenumber = true`） |
+| `<leader>rn` | Normal | 切換相對行號（預設關閉，顯示絕對行號） |
 | `<leader>ch` | Normal | 開關內建 `:NvCheatsheet` |
 | `<leader>wK` | Normal | 顯示所有 WhichKey 快捷鍵 |
 | `<leader>wk` | Normal | 查詢指定字首的 WhichKey 快捷鍵 |

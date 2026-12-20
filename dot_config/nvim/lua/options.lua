@@ -6,7 +6,8 @@ require "nvchad.options"
 local opt = vim.opt
 
 -- Custom options
-opt.relativenumber = true
+opt.number = true
+opt.relativenumber = false
 
 -- Silence deprecation warnings (e.g., from nvim-lspconfig on nightly versions)
 vim.deprecate = function() end
