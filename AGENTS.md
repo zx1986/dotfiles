@@ -8,9 +8,9 @@ This repository manages personal dotfiles with [chezmoi](https://www.chezmoi.io/
 
 | Target | Shells | Package Source | Scope |
 | --- | --- | --- | --- |
-| **macOS** (online) | `bash` 3.2 / `zsh` | Homebrew | Full workstation + AI tools |
-| **Ubuntu 24.04 LTS** (online) | `bash` 5.x / `zsh` | APT (+ NodeSource / pipx) | Full workstation + AI tools |
-| **Ubuntu 24.04 LTS** (offline) | `bash` 5.x / `zsh` | Private Nexus APT/Go/PyPI/npm + GHCR OCI asset image | Core CLI/shell/Neovim/Tmux only (excludes AI tools and `asdf`) |
+| **macOS** (`arm64`, online) | `bash` 3.2 / `zsh` | Homebrew | Full workstation + AI tools |
+| **Ubuntu 24.04 LTS** (`amd64`, online) | `bash` 5.x / `zsh` | APT (+ NodeSource / pipx) | Full workstation + AI tools |
+| **Ubuntu 24.04 LTS** (`amd64`, offline) | `bash` 5.x / `zsh` | Private Nexus APT/Go/PyPI/npm + GHCR OCI asset image (`linux/amd64`) | Core CLI/shell/Neovim/Tmux only (excludes AI tools) |
 
 ## Cross-Platform & Template Rules
 
@@ -25,4 +25,4 @@ This repository manages personal dotfiles with [chezmoi](https://www.chezmoi.io/
 
 - `make init` and `make update` enable `.githooks/pre-commit` automatically (also runnable standalone via `make install-hooks`) to block private keys.
 - Run `make test` after any template, dotfile, script, or hook change (covers macOS/Linux rendering, shebangs, offline `bash -n`, and tracked private-key scan).
-- Run `make test-offline-e2e` after any `docker/ubuntu/`, offline asset, or `is_offline` change (validates checksums/no secrets, simulated Private Nexus install, and `--network none` `bats`).
+- `make test-offline-e2e` (validates checksums/no secrets, simulated Private Nexus install, and `--network none` `bats`) is handled by CI and may be skipped locally unless explicitly requested. Docker images and builds always target `linux/amd64`; when running locally on Apple Silicon macOS (`arm64`), set `DOCKER_DEFAULT_PLATFORM=linux/amd64`.

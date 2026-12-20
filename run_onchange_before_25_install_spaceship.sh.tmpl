@@ -1,0 +1,28 @@
+{{- if not (index . "is_offline") -}}
+#!/bin/sh
+set -e
+
+# Re-run whenever Spaceship version changes:
+# version: {{ .spaceship.version }}
+
+SPACESHIP_VERSION="{{ .spaceship.version }}"
+SPACESHIP_DIR="$HOME/.local/share/spaceship-prompt"
+
+if ! command -v git >/dev/null 2>&1; then
+  echo "WARN: Cannot install Spaceship Prompt (no git)"
+  exit 0
+fi
+
+mkdir -p "$HOME/.local/share"
+if [ ! -d "$SPACESHIP_DIR/.git" ]; then
+  rm -rf "$SPACESHIP_DIR"
+  echo "Installing Spaceship Prompt ${SPACESHIP_VERSION}..."
+  git clone --depth=1 --branch "$SPACESHIP_VERSION" \
+    https://github.com/spaceship-prompt/spaceship-prompt.git "$SPACESHIP_DIR"
+else
+  echo "Updating Spaceship Prompt to ${SPACESHIP_VERSION}..."
+  git -C "$SPACESHIP_DIR" fetch --depth=1 origin "refs/tags/${SPACESHIP_VERSION}:refs/tags/${SPACESHIP_VERSION}" --force
+  git -C "$SPACESHIP_DIR" checkout --force "$SPACESHIP_VERSION"
+  find "$SPACESHIP_DIR" -name '*.zwc' -delete 2>/dev/null || true
+fi
+{{- end }}

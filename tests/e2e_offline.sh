@@ -47,7 +47,7 @@ if [ -n "${DOCKER_RUN_NET:-}" ]; then
         *)  NET_ARGS=(--network "$DOCKER_RUN_NET") ;;
     esac
 fi
-docker run "${NET_ARGS[@]}" --name "$CONTAINER_NAME" \
+docker run ${NET_ARGS[@]+"${NET_ARGS[@]}"} --name "$CONTAINER_NAME" \
     --add-host github.com:127.0.0.1 \
     --add-host raw.githubusercontent.com:127.0.0.1 \
     --add-host api.github.com:127.0.0.1 \

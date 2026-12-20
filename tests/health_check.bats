@@ -7,7 +7,7 @@
 }
 
 @test "Spaceship theme is loaded" {
-  run zsh -i -c "typeset -f spaceship_prompt > /dev/null && ([[ -n \$SPACESHIP_VERSION ]] || [[ -n \$SPACESHIP_ROOT ]]) && echo 'found'"
+  run zsh -i -c "typeset -f spaceship::prompt > /dev/null && [[ \"\$SPACESHIP_VERSION\" == 4.* ]] && echo 'found'"
   [ "$status" -eq 0 ]
   [[ "$output" == *"found"* ]]
 }
@@ -126,13 +126,10 @@
   fi
 }
 
-@test "asdf and .gemini are absent (offline mode)" {
+@test ".gemini is absent (offline mode)" {
   if [[ "${OFFLINE_MODE:-0}" != "1" ]]; then
     skip "offline-only check"
   fi
-  run zsh -i -c "command -v asdf"
-  [ "$status" -ne 0 ]
-  [ ! -d "$HOME/.asdf" ]
   [ ! -d "$HOME/.gemini" ]
 }
 

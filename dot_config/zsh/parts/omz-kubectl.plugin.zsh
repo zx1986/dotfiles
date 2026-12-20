@@ -2,15 +2,21 @@ if (( ! $+commands[kubectl] )); then
   return
 fi
 
-# If the completion file doesn't exist yet, we need to autoload it and
-# bind it to `kubectl`. Otherwise, compinit will have already done that.
-if [[ ! -f "$ZSH_CACHE_DIR/completions/_kubectl" ]]; then
-  typeset -g -A _comps
-  autoload -Uz _kubectl
-  _comps[kubectl]=_kubectl
-fi
-
-kubectl completion zsh 2> /dev/null >| "$ZSH_CACHE_DIR/completions/_kubectl" &|
+() {
+  local _kubectl_comp_dir="${ZSH_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/zsh}/completions"
+  local _kubectl_comp="${_kubectl_comp_dir}/_kubectl"
+  if [[ ! -s "$_kubectl_comp" || "$commands[kubectl]" -nt "$_kubectl_comp" ]]; then
+    mkdir -p "$_kubectl_comp_dir"
+    command kubectl completion zsh 2>/dev/null >| "${_kubectl_comp}.tmp.$$" \
+      && mv -f "${_kubectl_comp}.tmp.$$" "$_kubectl_comp" \
+      || rm -f "${_kubectl_comp}.tmp.$$"
+  fi
+  if (( ! $+functions[_kubectl] )); then
+    typeset -g -A _comps
+    autoload -Uz _kubectl
+    _comps[kubectl]=_kubectl
+  fi
+}
 
 # This command is used a LOT both below and in daily life
 alias k=kubectl

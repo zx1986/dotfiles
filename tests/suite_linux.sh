@@ -12,6 +12,7 @@ check "Node.js LTS installed via NodeSource" "grep -q 'deb.nodesource.com/setup_
 check "Font installation script rendered" "grep -q 'JetBrainsMono' \$TMP_HOME/after_install_fonts.sh"
 check "Font version is correct" "grep -q 'version=\"v3.2.1\"' \$TMP_HOME/after_install_fonts.sh"
 check "antigravity installation script is empty when offline" "[[ -z \$(chezmoi execute-template -f --init --source . --override-data-file .chezmoidata.yaml --override-data '{\"is_offline\": true, \"chezmoi\": {\"os\": \"linux\"}}' run_onchange_before_06_install_antigravity.sh.tmpl | tr -d '[:space:]') ]]"
+check "spaceship installation script is empty when offline" "[[ -z \$(chezmoi execute-template -f --init --source . --override-data-file .chezmoidata.yaml --override-data '{\"is_offline\": true, \"chezmoi\": {\"os\": \"linux\"}}' run_onchange_before_25_install_spaceship.sh.tmpl | tr -d '[:space:]') ]]"
 check "tmux config disables plugin auto-update when offline" "chezmoi execute-template -f --init --source . --override-data-file .chezmoidata.yaml --override-data '{\"is_offline\": true, \"chezmoi\": {\"os\": \"linux\"}}' dot_tmux.conf.local.tmpl | grep -q 'tmux_conf_update_plugins_on_launch=false'"
 check "tmux config enables plugin auto-update when online" "chezmoi execute-template -f --init --source . --override-data-file .chezmoidata.yaml --override-data '{\"is_offline\": false, \"chezmoi\": {\"os\": \"linux\"}}' dot_tmux.conf.local.tmpl | grep -q 'tmux_conf_update_plugins_on_launch=true'"
 check "all offline rendered shell scripts pass bash -n syntax check" "

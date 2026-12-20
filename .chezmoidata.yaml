@@ -3,6 +3,8 @@ fonts:
   version: "v3.2.1"
   selected:
     - JetBrainsMono
+spaceship:
+  version: "v4.22.7"
 user:
   name: "張旭"
   email: "zx1986@gmail.com"
@@ -140,7 +142,7 @@ packages:
   delta_version: "0.18.2"
   neovim_version: "0.13.0"
   fzf_version: "0.76.0"
-  darwin: [git, tmux, tig, bit-git, curl, asdf, zsh, coreutils, neovim, ripgrep, fd, gcc, fzf, bats, tree, the_silver_searcher, git-delta, less, gh, black]
+  darwin: [git, tmux, tig, bit-git, curl, zsh, coreutils, neovim, ripgrep, fd, gcc, fzf, bats, tree, the_silver_searcher, git-delta, less, gh, black]
   linux: [zsh, tmux, git, curl, wget, unzip, build-essential, fd-find, bat, tig, ripgrep, bats, tree, silversearcher-ag, gh, pipx]
 
 offline:
