@@ -23,6 +23,6 @@ This repository manages personal dotfiles with [chezmoi](https://www.chezmoi.io/
 
 ## Verification Gates
 
-- Run `make install-hooks` once per clone to enable `.githooks/pre-commit` (blocks private keys).
+- `make init` and `make update` enable `.githooks/pre-commit` automatically (also runnable standalone via `make install-hooks`) to block private keys.
 - Run `make test` after any template, dotfile, script, or hook change (covers macOS/Linux rendering, shebangs, offline `bash -n`, and tracked private-key scan).
 - Run `make test-offline-e2e` after any `docker/ubuntu/`, offline asset, or `is_offline` change (validates checksums/no secrets, simulated Private Nexus install, and `--network none` `bats`).

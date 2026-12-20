@@ -38,6 +38,7 @@ check ".github directory is ignored by chezmoi" "[[ ! -d \$TMP_HOME/.github ]]"
 check ".githooks directory is ignored by chezmoi" "[[ ! -d \$TMP_HOME/.githooks ]]"
 check "AGENTS.md is ignored by chezmoi" "[[ ! -f \$TMP_HOME/AGENTS.md ]]"
 check "no private keys tracked in repository" "bash scripts/check_private_keys.sh --tracked"
+check "make init and update enable git hooks" "grep -q '^init:.*install-hooks' Makefile && grep -q '^update:.*install-hooks' Makefile"
 check "private key scanner blocks key filenames and headers" "(
   mkdir -p \"\$TMP_HOME/key-scan-test\" &&
   touch \"\$TMP_HOME/key-scan-test/id_ed25519\" &&
