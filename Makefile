@@ -12,7 +12,7 @@ health: check-bats ## Run environment health checks
 	COLUMNS=80 LINES=24 bats tests/health_check.bats
 
 .PHONY: init
-init: ## Auto-detect environment and initialize dotfiles via chezmoi
+init: install-hooks ## Auto-detect environment and initialize dotfiles via chezmoi
 	@echo "Detected OS: $$(uname -s)"
 	@if [ "$$(uname -s)" = "Darwin" ]; then \
 		echo "Setting up macOS environment..."; \
@@ -47,7 +47,7 @@ init: ## Auto-detect environment and initialize dotfiles via chezmoi
 	fi
 
 .PHONY: update
-update: ## Sync current directory changes to dotfiles via chezmoi
+update: install-hooks ## Sync current directory changes to dotfiles via chezmoi
 	chezmoi apply --source "$(PWD)"
 
 .PHONY: update-ai
@@ -169,6 +169,15 @@ iterm: ## 配置 iTerm
 	curl -L https://iterm2.com/utilities/imgcat -o /usr/local/bin/imgcat
 	curl -L https://iterm2.com/utilities/imgls -o /usr/local/bin/imgls
 	chmod a+x /usr/local/bin/*
+
+.PHONY: install-hooks
+install-hooks: ## Enable repository git hooks (.githooks/pre-commit)
+	@if git rev-parse --git-dir >/dev/null 2>&1; then \
+		git config core.hooksPath .githooks; \
+		echo "Git hooks enabled (core.hooksPath=.githooks)"; \
+	else \
+		echo "Not a git repository, skipping git hook setup."; \
+	fi
 
 .PHONY: test
 test: test-macos test-linux ## Run all simulation tests

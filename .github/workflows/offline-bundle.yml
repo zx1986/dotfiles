@@ -9,6 +9,11 @@ on:
       - master
   workflow_dispatch:
 
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: zx1986/dotfiles-offline
+  IMAGE_TAG: ubuntu-24.04
+
 permissions:
   contents: read
   packages: write
@@ -50,21 +55,45 @@ jobs:
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
         uses: docker/login-action@v3
         with:
-          registry: ghcr.io
+          registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Push OCI bundle image to GHCR
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
         run: |
-          OWNER="$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')"
           SHORT_SHA="$(echo "${{ github.sha }}" | cut -c1-7)"
-          IMAGE_BASE="ghcr.io/${OWNER}/dotfiles-offline"
+          IMAGE_BASE="${REGISTRY}/${IMAGE_NAME}"
+          PRIMARY_REF="${IMAGE_BASE}:${IMAGE_TAG}"
+          SHA_REF="${IMAGE_BASE}:${IMAGE_TAG}-${SHORT_SHA}"
+          LATEST_REF="${IMAGE_BASE}:latest"
 
-          docker tag dotfiles-offline:ubuntu-24.04 "${IMAGE_BASE}:ubuntu-24.04"
-          docker tag dotfiles-offline:ubuntu-24.04 "${IMAGE_BASE}:ubuntu-24.04-${SHORT_SHA}"
-          docker tag dotfiles-offline:ubuntu-24.04 "${IMAGE_BASE}:latest"
+          docker tag dotfiles-offline:ubuntu-24.04 "${PRIMARY_REF}"
+          docker tag dotfiles-offline:ubuntu-24.04 "${SHA_REF}"
+          docker tag dotfiles-offline:ubuntu-24.04 "${LATEST_REF}"
 
-          docker push "${IMAGE_BASE}:ubuntu-24.04"
-          docker push "${IMAGE_BASE}:ubuntu-24.04-${SHORT_SHA}"
-          docker push "${IMAGE_BASE}:latest"
+          docker push "${PRIMARY_REF}"
+          docker push "${SHA_REF}"
+          docker push "${LATEST_REF}"
+
+          DIGEST="$(docker inspect --format='{{index .RepoDigests 0}}' "${PRIMARY_REF}" 2>/dev/null || echo 'n/a')"
+
+          {
+            echo "### Published OCI Offline Bundle"
+            echo ""
+            echo "- **Primary:** \`${PRIMARY_REF}\`"
+            echo "- **Commit:** \`${SHA_REF}\`"
+            echo "- **Latest:** \`${LATEST_REF}\`"
+            echo "- **Digest:** \`${DIGEST}\`"
+            echo ""
+            echo "#### Export & Install (Ubuntu 24.04)"
+            echo ""
+            echo '```sh'
+            echo "rm -rf /tmp/dotfiles-offline && mkdir -p /tmp/dotfiles-offline"
+            echo "docker run --rm --user \"\$(id -u):\$(id -g)\" -v /tmp/dotfiles-offline:/out ${PRIMARY_REF}"
+            echo "sudo /tmp/dotfiles-offline/install.sh -u <target_user>"
+            echo '```'
+            echo ""
+            echo "> First-time setup: set package visibility to **Public** at"
+            echo "> https://github.com/users/zx1986/packages/container/dotfiles-offline/settings"
+          } >> "$GITHUB_STEP_SUMMARY"
