@@ -142,7 +142,7 @@ clean: ## Remove files managed by chezmoi and clean up third-party directories
 		echo "Chezmoi state not found or initialized."; \
 	fi
 	@echo "Cleaning up third-party tool directories..."
-	rm -rf "$(HOME)/.zprezto" "$(HOME)/.tmux" "$(HOME)/.asdf"
+	rm -rf "$(HOME)/.zprezto" "$(HOME)/.tmux"
 	@echo "Cleanup completed."
 
 .PHONY: krew
@@ -165,7 +165,13 @@ krew: ## 配置 Kubernetes kubectl 外掛管理器
 
 .PHONY: helm
 helm: ## 配置 kubernetes helm
-	asdf plugin add helm && asdf install helm latest
+	@if ! command -v helm >/dev/null 2>&1; then \
+		if [ "$$(uname -s)" = "Darwin" ]; then \
+			brew install helm; \
+		else \
+			curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash; \
+		fi; \
+	fi
 	helm plugin install https://github.com/technosophos/helm-template
 	helm plugin install https://github.com/maorfr/helm-backup
 	helm plugin install https://github.com/maorfr/helm-restore

@@ -10,7 +10,7 @@ This repository manages personal dotfiles with [chezmoi](https://www.chezmoi.io/
 | --- | --- | --- | --- |
 | **macOS** (online) | `bash` 3.2 / `zsh` | Homebrew | Full workstation + AI tools |
 | **Ubuntu 24.04 LTS** (online) | `bash` 5.x / `zsh` | APT (+ NodeSource / pipx) | Full workstation + AI tools |
-| **Ubuntu 24.04 LTS** (offline) | `bash` 5.x / `zsh` | Private Nexus APT/Go/PyPI/npm + GHCR OCI asset image | Core CLI/shell/Neovim/Tmux only (excludes AI tools and `asdf`) |
+| **Ubuntu 24.04 LTS** (offline) | `bash` 5.x / `zsh` | Private Nexus APT/Go/PyPI/npm + GHCR OCI asset image | Core CLI/shell/Neovim/Tmux only (excludes AI tools) |
 
 ## Cross-Platform & Template Rules
 

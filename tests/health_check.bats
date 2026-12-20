@@ -126,13 +126,10 @@
   fi
 }
 
-@test "asdf and .gemini are absent (offline mode)" {
+@test ".gemini is absent (offline mode)" {
   if [[ "${OFFLINE_MODE:-0}" != "1" ]]; then
     skip "offline-only check"
   fi
-  run zsh -i -c "command -v asdf"
-  [ "$status" -ne 0 ]
-  [ ! -d "$HOME/.asdf" ]
   [ ! -d "$HOME/.gemini" ]
 }
 

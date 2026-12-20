@@ -72,23 +72,8 @@ if command -v apt-get >/dev/null; then
     sudo apt-get install -y nodejs
   fi
 fi
-
-# --- Install asdf ---
-if ! command -v asdf >/dev/null && [ ! -d "$HOME/.asdf" ]; then
-  if command -v git >/dev/null; then
-    echo "Installing asdf from GitHub..."
-    ASDF_VERSION=$(curl -fsS https://api.github.com/repos/asdf-vm/asdf/releases/latest \
-      | grep '"tag_name"' | cut -d'"' -f4)
-    # Fallback if API rate limit is hit
-    if [ -z "$ASDF_VERSION" ]; then
-      ASDF_VERSION="v0.14.0" 
-    fi
-    git clone --depth=1 --branch "${ASDF_VERSION}" \
-      https://github.com/asdf-vm/asdf.git "$HOME/.asdf"
-  fi
-fi
 {{- else }}
-echo "Offline mode detected. Skipping internet-dependent installations (asdf, etc.)."
+echo "Offline mode detected. Skipping internet-dependent package installations."
 {{- end }}
 
 {{ end -}}
