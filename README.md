@@ -58,8 +58,8 @@ make init
 
 Offline mode separates responsibilities across three layers so no SSH private keys or build-time home paths ever enter the image:
 
-1. **Private Nexus (APT)** provides standard Ubuntu 24.04 packages declared in `.chezmoidata.yaml` (`offline.apt_packages`, including `black`, `nodejs`, `zsh`, `tmux`, `fzf`, `ripgrep`, `bats`, etc.).
-2. **GHCR OCI Asset Image** (`ghcr.io/zx1986/dotfiles-offline:ubuntu-24.04`, built & E2E-tested via GitHub Actions) ships only stateless GitHub-only assets: `chezmoi`, Neovim tarball, `git-delta` & `gh` `.deb` packages, clean dotfiles source, Prezto, Spaceship Prompt v4, Oh My Tmux (+ TPM & plugins), pre-warmed NvChad/Lazy/Treesitter/Mason LSPs, Nerd Fonts, `install.sh`, `manifest.env`, and `SHA256SUMS`.
+1. **Private Nexus (APT)** provides standard Ubuntu 24.04 packages declared in `.chezmoidata.yaml` (`offline.apt_packages`, including `black`, `nodejs`, `zsh`, `tmux`, `ripgrep`, `bats`, etc.).
+2. **GHCR OCI Asset Image** (`ghcr.io/zx1986/dotfiles-offline:ubuntu-24.04`, built & E2E-tested via GitHub Actions) ships only stateless GitHub-only assets: `chezmoi`, Neovim tarball, `fzf`, `git-delta` & `gh` `.deb` packages, clean dotfiles source, Prezto, Spaceship Prompt v4, Oh My Tmux (+ TPM & plugins), pre-warmed NvChad/Lazy/Treesitter/Mason LSPs, Nerd Fonts, `install.sh`, `manifest.env`, and `SHA256SUMS`.
 3. **Target host** generates its own symlinks, persistent `is_offline = true` chezmoi config, and unique `~/.ssh/id_ed25519`.
 
 Deploy on an air-gapped Ubuntu 24.04 host (with Docker and internal APT/Nexus access):

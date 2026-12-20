@@ -128,6 +128,9 @@ install -m 0755 "$BUNDLE_DIR/bin/chezmoi" /usr/local/bin/chezmoi
 echo ">>> Installing Neovim to /usr/local..."
 tar --no-same-owner -C /usr/local -xzf "$BUNDLE_DIR/bin/nvim-linux-x86_64.tar.gz" --strip-components=1
 
+echo ">>> Installing fzf binary to /usr/local/bin/fzf..."
+install -m 0755 "$BUNDLE_DIR/bin/fzf" /usr/local/bin/fzf
+
 # 5. Copy dotfiles source and extract stateless user assets
 echo ">>> Installing dotfiles source to $TARGET_HOME/dotfiles..."
 rm -rf "$TARGET_HOME/dotfiles"
@@ -143,9 +146,6 @@ fi
 tar --no-same-owner -xzf "$BUNDLE_DIR/assets/tmux.tar.gz" -C "$TARGET_HOME"
 tar --no-same-owner -xzf "$BUNDLE_DIR/assets/nvim.tar.gz" -C "$TARGET_HOME"
 tar --no-same-owner -xzf "$BUNDLE_DIR/assets/fonts.tar.gz" -C "$TARGET_HOME"
-if [[ -f "$BUNDLE_DIR/assets/fzf.tar.gz" ]]; then
-    tar --no-same-owner -xzf "$BUNDLE_DIR/assets/fzf.tar.gz" -C "$TARGET_HOME"
-fi
 
 chown "$TARGET_USER:$TARGET_GROUP" \
     "$TARGET_HOME/.config" \
@@ -160,9 +160,6 @@ CHOWN_DIRS=(
     "$TARGET_HOME/.local/share/nvim"
     "$TARGET_HOME/.local/share/fonts"
 )
-if [[ -d "$TARGET_HOME/.config/fzf" ]]; then
-    CHOWN_DIRS+=("$TARGET_HOME/.config/fzf")
-fi
 if [[ -d "$TARGET_HOME/.local/share/spaceship-prompt" ]]; then
     CHOWN_DIRS+=("$TARGET_HOME/.local/share/spaceship-prompt")
 fi
