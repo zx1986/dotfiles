@@ -31,7 +31,7 @@ make init
 | `make krew` | **Kubernetes (krew)**: Install `kubectl krew` and curated plugins. |
 | `make helm` | **Kubernetes (helm)**: Install `helm` and curated helm plugins. |
 | `make iterm` | **iTerm2**: Install shell integration and utilities (`imgcat`, `imgls`). |
-| `make clean` | **Cleanup**: Remove chezmoi-managed files and third-party tool directories (`.zprezto`, `.tmux`). |
+| `make clean` | **Cleanup**: Remove chezmoi-managed files and third-party tool directories (`.zprezto`, `.tmux`, `.local/share/spaceship-prompt`). |
 | `make help` | **Help**: List all available Makefile targets. |
 
 ---
@@ -47,7 +47,7 @@ make init
     - **Flash.nvim**: Modern, lightning-fast jump motion.
     - **EasyAlign**: Powerful text alignment tool.
     - **Treesitter & Mason LSP**: Configured for `lua-language-server`, `stylua`, `html-lsp`, `css-lsp`, and `prettier` (with parsers for `vim`, `lua`, `vimdoc`, `html`, `css`).
-- **Zsh**: Based on the [Prezto](https://github.com/sorin-ionescu/prezto) framework with Spaceship prompt, `fzf` integration, and modular plugins in `dot_config/zsh/parts/`.
+- **Zsh**: Based on the [Prezto](https://github.com/sorin-ionescu/prezto) framework with standalone [Spaceship Prompt v4](https://spaceship-prompt.sh/) (native async rendering, configured in `dot_config/spaceship.zsh`), `fzf` integration, and modular plugins in `dot_config/zsh/parts/`.
 - **Tmux**: User-friendly configuration via [Oh My Tmux](https://github.com/gpakosz/.tmux) with TPM plugins (`nord-tmux`, `tmux-sensible`, `tmux-copycat`, `tmux-sidebar`, `tmux-pain-control`, `tmux-prefix-highlight`, `tmux-resurrect`, `tmux-continuum`), `C-a` prefix, `history-limit 100000`, and `C-l` scrollback preservation.
 - **Git & Developer CLI**: [git-delta](https://github.com/dandavison/delta) side-by-side diffs, GitHub CLI (`gh`), `ripgrep`, `fd`, `fzf`, `bat`, `tig`, `black` (Homebrew on macOS / `pipx` on Ubuntu), and Node.js LTS (NodeSource on Linux). Global `.gitignore` ignores `.codegraph/` and `.archify/`.
 - **DevOps**: Pre-configured support for Terraform, Ansible, and Kubernetes (`make krew` / `make helm`).
@@ -59,7 +59,7 @@ make init
 Offline mode separates responsibilities across three layers so no SSH private keys or build-time home paths ever enter the image:
 
 1. **Private Nexus (APT)** provides standard Ubuntu 24.04 packages declared in `.chezmoidata.yaml` (`offline.apt_packages`, including `black`, `nodejs`, `zsh`, `tmux`, `fzf`, `ripgrep`, `bats`, etc.).
-2. **GHCR OCI Asset Image** (`ghcr.io/zx1986/dotfiles-offline:ubuntu-24.04`, built & E2E-tested via GitHub Actions) ships only stateless GitHub-only assets: `chezmoi`, Neovim tarball, `git-delta` & `gh` `.deb` packages, clean dotfiles source, Prezto (+ `contrib`), Oh My Tmux (+ TPM & plugins), pre-warmed NvChad/Lazy/Treesitter/Mason LSPs, Nerd Fonts, `install.sh`, `manifest.env`, and `SHA256SUMS`.
+2. **GHCR OCI Asset Image** (`ghcr.io/zx1986/dotfiles-offline:ubuntu-24.04`, built & E2E-tested via GitHub Actions) ships only stateless GitHub-only assets: `chezmoi`, Neovim tarball, `git-delta` & `gh` `.deb` packages, clean dotfiles source, Prezto, Spaceship Prompt v4, Oh My Tmux (+ TPM & plugins), pre-warmed NvChad/Lazy/Treesitter/Mason LSPs, Nerd Fonts, `install.sh`, `manifest.env`, and `SHA256SUMS`.
 3. **Target host** generates its own symlinks, persistent `is_offline = true` chezmoi config, and unique `~/.ssh/id_ed25519`.
 
 Deploy on an air-gapped Ubuntu 24.04 host (with Docker and internal APT/Nexus access):
@@ -94,6 +94,7 @@ dotfiles/
 ├── dot_gitconfig.tmpl                                # OS-aware Git configuration (delta, aliases, LFS)
 ├── dot_gitignore                                     # Global gitignore (incl. .codegraph/, .archify/)
 ├── dot_tmux.conf.local.tmpl                          # Oh My Tmux customizations & TPM plugins (offline-aware)
+├── dot_config/spaceship.zsh                          # Spaceship Prompt v4 async configuration
 ├── dot_config/nvim/                                  # NvChad v2.5 overrides (lua/...)
 ├── dot_config/zsh/parts/                             # Modular zsh plugins
 ├── dot_gemini/config/skills.json                     # Mounts ~/.agents/skills for Antigravity CLI
@@ -102,6 +103,7 @@ dotfiles/
 ├── run_once_before_10_install_nvchad.sh.tmpl         # NvChad starter clone
 ├── run_once_before_15_setup_ssh.sh.tmpl              # SSH key setup
 ├── run_once_before_20_install_prezto.sh.tmpl         # Prezto installation
+├── run_onchange_before_25_install_spaceship.sh.tmpl  # Spaceship Prompt v4 installation (skipped when offline)
 ├── run_once_before_30_install_oh_my_tmux.sh.tmpl     # Oh My Tmux installation
 ├── run_once_after_install_fonts.sh.tmpl              # Nerd Fonts installation (Linux)
 ├── run_onchange_before_06_install_antigravity.sh.tmpl # Antigravity CLI & plugins (skipped when offline)

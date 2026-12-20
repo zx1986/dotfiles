@@ -46,13 +46,21 @@ RUN set -eu; \
     curl -fsSL "https://github.com/dandavison/delta/releases/download/${DELTA_VERSION}/git-delta_${DELTA_VERSION}_amd64.deb" -o "/bundle/packages/git-delta_${DELTA_VERSION}_amd64.deb"; \
     curl -fsSL "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_amd64.deb" -o "/bundle/packages/gh_${GH_VERSION}_linux_amd64.deb"
 
-# Fetch Prezto + prezto-contrib (no symlinks; target host creates symlinks via chezmoi apply)
+# Fetch Prezto (no symlinks; target host creates symlinks via chezmoi apply)
 RUN set -eu; \
     mkdir -p /tmp/stage-prezto; \
     git clone --recursive --depth=1 https://github.com/sorin-ionescu/prezto.git /tmp/stage-prezto/.zprezto; \
-    git clone --recursive --depth=1 https://github.com/belak/prezto-contrib.git /tmp/stage-prezto/.zprezto/contrib; \
     tar -czf /bundle/assets/zprezto.tar.gz -C /tmp/stage-prezto .zprezto; \
     rm -rf /tmp/stage-prezto
+
+# Fetch Spaceship Prompt v4 (pinned in .chezmoidata.yaml)
+RUN set -eu; \
+    CHEZMOI="/bundle/bin/chezmoi"; \
+    SPACESHIP_VERSION="$("$CHEZMOI" execute-template --init --source /src/meta --override-data-file /src/meta/.chezmoidata.yaml '{{ .spaceship.version }}')"; \
+    mkdir -p /tmp/stage-spaceship/.local/share; \
+    git clone --depth=1 --branch "${SPACESHIP_VERSION}" https://github.com/spaceship-prompt/spaceship-prompt.git /tmp/stage-spaceship/.local/share/spaceship-prompt; \
+    tar -czf /bundle/assets/spaceship.tar.gz -C /tmp/stage-spaceship .local/share/spaceship-prompt; \
+    rm -rf /tmp/stage-spaceship
 
 # Fetch Oh My Tmux + TPM + all @plugin entries declared in dot_tmux.conf.local.tmpl
 COPY dot_tmux.conf.local.tmpl /src/meta/dot_tmux.conf.local.tmpl
@@ -276,6 +284,7 @@ RUN set -eu; \
       echo "CHEZMOI_VERSION=$(tmpl '{{ .offline.chezmoi_version }}')"; \
       echo "TREESITTER_CLI_VERSION=$(tmpl '{{ .offline.treesitter_cli_version }}')"; \
       echo "FONTS_VERSION=$(tmpl '{{ .fonts.version }}')"; \
+      echo "SPACESHIP_VERSION=$(tmpl '{{ .spaceship.version }}')"; \
     } > /bundle/manifest.env; \
     (cd /bundle && find . -type f ! -name 'SHA256SUMS' -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > /bundle/SHA256SUMS)
 

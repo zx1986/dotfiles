@@ -40,9 +40,7 @@ zstyle ':prezto:load' pmodule \
   'ssh' \
   'completion' \
   'autosuggestions' \
-  'history-substring-search' \
-  'contrib-prompt' \
-  'prompt'
+  'history-substring-search'
 
 #
 # Autosuggestions
@@ -148,7 +146,8 @@ zstyle ':prezto:module:editor' key-bindings 'emacs'
 # Set the prompt theme to load.
 # Setting it to 'random' loads a random theme.
 # Auto set to 'off' on dumb terminals.
-zstyle ':prezto:module:prompt' theme 'spaceship'
+# Spaceship Prompt v4 is loaded standalone in ~/.zshrc (configured in ~/.config/spaceship.zsh).
+# zstyle ':prezto:module:prompt' theme 'spaceship'
 
 # Set the working directory prompt display length.
 # By default, it is set to 'short'. Set it to 'long' (without '~' expansion)

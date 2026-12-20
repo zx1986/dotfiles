@@ -133,10 +133,13 @@ echo ">>> Installing dotfiles source to $TARGET_HOME/dotfiles..."
 rm -rf "$TARGET_HOME/dotfiles"
 cp -a "$BUNDLE_DIR/assets/dotfiles" "$TARGET_HOME/dotfiles"
 
-echo ">>> Extracting Prezto, Tmux, Neovim, and Fonts assets..."
+echo ">>> Extracting Prezto, Spaceship, Tmux, Neovim, and Fonts assets..."
 mkdir -p "$TARGET_HOME/.config" "$TARGET_HOME/.local/share"
-rm -rf "$TARGET_HOME/.zprezto" "$TARGET_HOME/.tmux" "$TARGET_HOME/.config/nvim" "$TARGET_HOME/.local/share/nvim"
+rm -rf "$TARGET_HOME/.zprezto" "$TARGET_HOME/.tmux" "$TARGET_HOME/.config/nvim" "$TARGET_HOME/.local/share/nvim" "$TARGET_HOME/.local/share/spaceship-prompt"
 tar --no-same-owner -xzf "$BUNDLE_DIR/assets/zprezto.tar.gz" -C "$TARGET_HOME"
+if [[ -f "$BUNDLE_DIR/assets/spaceship.tar.gz" ]]; then
+    tar --no-same-owner -xzf "$BUNDLE_DIR/assets/spaceship.tar.gz" -C "$TARGET_HOME"
+fi
 tar --no-same-owner -xzf "$BUNDLE_DIR/assets/tmux.tar.gz" -C "$TARGET_HOME"
 tar --no-same-owner -xzf "$BUNDLE_DIR/assets/nvim.tar.gz" -C "$TARGET_HOME"
 tar --no-same-owner -xzf "$BUNDLE_DIR/assets/fonts.tar.gz" -C "$TARGET_HOME"
@@ -159,6 +162,9 @@ CHOWN_DIRS=(
 )
 if [[ -d "$TARGET_HOME/.config/fzf" ]]; then
     CHOWN_DIRS+=("$TARGET_HOME/.config/fzf")
+fi
+if [[ -d "$TARGET_HOME/.local/share/spaceship-prompt" ]]; then
+    CHOWN_DIRS+=("$TARGET_HOME/.local/share/spaceship-prompt")
 fi
 chown -R "$TARGET_USER:$TARGET_GROUP" "${CHOWN_DIRS[@]}"
 

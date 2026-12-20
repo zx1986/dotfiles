@@ -7,7 +7,7 @@
 }
 
 @test "Spaceship theme is loaded" {
-  run zsh -i -c "typeset -f spaceship_prompt > /dev/null && ([[ -n \$SPACESHIP_VERSION ]] || [[ -n \$SPACESHIP_ROOT ]]) && echo 'found'"
+  run zsh -i -c "typeset -f spaceship::prompt > /dev/null && [[ \"\$SPACESHIP_VERSION\" == 4.* ]] && echo 'found'"
   [ "$status" -eq 0 ]
   [[ "$output" == *"found"* ]]
 }

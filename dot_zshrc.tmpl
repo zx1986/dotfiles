@@ -6,6 +6,13 @@ if [[ -s "${ZDOTDIR:-$HOME}/.zprezto/init.zsh" ]]; then
   source "${ZDOTDIR:-$HOME}/.zprezto/init.zsh"
 fi
 
+# Spaceship Prompt v4 (standalone, async-enabled; config in ~/.config/spaceship.zsh)
+if [[ -s "${XDG_DATA_HOME:-$HOME/.local/share}/spaceship-prompt/spaceship.zsh" ]]; then
+  # Clear any inherited v3 SPACESHIP_ROOT (e.g. from a pre-upgrade parent shell or tmux session)
+  unset SPACESHIP_ROOT
+  source "${XDG_DATA_HOME:-$HOME/.local/share}/spaceship-prompt/spaceship.zsh"
+fi
+
 # Fallback compinit only if Prezto's completion module didn't initialize it
 # (e.g., TERM=dumb in CI/bats or Prezto not installed).
 if ! (( $+functions[compdef] )); then

@@ -141,8 +141,9 @@ alias kln='kubectl get -o name ns | sed "s|^.*/|  |;\|$(krn)|s/ /*/"'
 # Change current namespace
 alias kcn='kubectl config set-context --current --namespace "$(kln | fzf -e | sed "s/^..//")"'
 
-# Turn on spaceship prompt
+# Toggle Spaceship kubectl section
 alias kshow="export SPACESHIP_KUBECTL_SHOW=true"
+alias khide="export SPACESHIP_KUBECTL_SHOW=false"
 
 # zx1986
 alias preview="fzf --preview 'bat --color \"always\" {}'"

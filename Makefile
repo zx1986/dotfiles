@@ -142,7 +142,7 @@ clean: ## Remove files managed by chezmoi and clean up third-party directories
 		echo "Chezmoi state not found or initialized."; \
 	fi
 	@echo "Cleaning up third-party tool directories..."
-	rm -rf "$(HOME)/.zprezto" "$(HOME)/.tmux"
+	rm -rf "$(HOME)/.zprezto" "$(HOME)/.tmux" "$(HOME)/.local/share/spaceship-prompt"
 	@echo "Cleanup completed."
 
 .PHONY: krew

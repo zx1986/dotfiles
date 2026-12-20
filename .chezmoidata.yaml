@@ -3,6 +3,8 @@ fonts:
   version: "v3.2.1"
   selected:
     - JetBrainsMono
+spaceship:
+  version: "v4.22.7"
 user:
   name: "張旭"
   email: "zx1986@gmail.com"
