@@ -65,3 +65,13 @@ check "make update-ai updates npm globals, npx skills, and agy plugins" "
   grep -q 'agy plugin install https://github.com/obra/superpowers' \"\$TMP_HOME/update-ai.log\" &&
   grep -q 'agy plugin install https://github.com/DietrichGebert/ponytail' \"\$TMP_HOME/update-ai.log\"
 "
+check "Makefile exposes update-nvim in help" "make help | grep -q 'update-nvim'"
+check "make update-nvim updates Lazy.nvim plugins and Mason registries" "
+  mkdir -p \"\$TMP_HOME/mock-bin\" \"\$TMP_HOME/.config/nvim\" &&
+  : > \"\$TMP_HOME/.config/nvim/init.lua\" &&
+  printf '#!/bin/sh\necho \"nvim \$*\" >> \"\$HOME/update-nvim.log\"\n' > \"\$TMP_HOME/mock-bin/nvim\" &&
+  chmod +x \"\$TMP_HOME/mock-bin/nvim\" &&
+  PATH=\"\$TMP_HOME/mock-bin:\$PATH\" HOME=\"\$TMP_HOME\" make update-nvim >/dev/null &&
+  grep -q 'nvim --headless +Lazy! sync +qa' \"\$TMP_HOME/update-nvim.log\" &&
+  grep -q 'nvim --headless +MasonUpdate +qa' \"\$TMP_HOME/update-nvim.log\"
+"

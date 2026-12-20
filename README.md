@@ -21,6 +21,7 @@ make init
 | `make init` | **Initialize**: Auto-detect OS, install Homebrew/chezmoi, and apply dotfiles and setup scripts. |
 | `make update` | **Update (Main Workflow)**: Sync local directory changes via `chezmoi apply`. |
 | `make update-ai` | **Update AI Tools**: Upgrade global npm AI packages, refresh CodeGraph MCP configs (`codegraph install --refresh`), update global `npx skills`, and update Antigravity plugins. |
+| `make update-nvim` | **Update Neovim**: Sync and update Lazy.nvim plugins (`Lazy! sync`) and Mason registries (`MasonUpdate`) headlessly. |
 | `make test` | **Test**: Run all lightweight OS template rendering simulation tests (macOS + Linux). |
 | `make test-linux` | **Test (Linux)**: Run Linux rendering simulation tests. |
 | `make test-macos` | **Test (macOS)**: Run macOS rendering simulation tests. |
