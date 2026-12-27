@@ -101,6 +101,11 @@
   [ "$status" -eq 0 ]
 }
 
+@test "gitleaks is available" {
+  run command -v gitleaks
+  [ "$status" -eq 0 ]
+}
+
 @test "black is available" {
   run zsh -i -c "black --version"
   [ "$status" -eq 0 ]

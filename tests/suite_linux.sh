@@ -7,6 +7,8 @@ check "neovim PPA and software-properties-common removed" "! grep -q 'neovim-ppa
 check "neovim and fzf not in apt install list" "! grep -E -q 'apt-get install -y.*\b(neovim|fzf)\b' \$TMP_HOME/00_install_packages.sh"
 check "Neovim official tarball downloaded" "grep -q 'nvim-linux-' \$TMP_HOME/00_install_packages.sh"
 check "fzf official tarball downloaded" "grep -E -q 'fzf-.*-linux_' \$TMP_HOME/00_install_packages.sh"
+check "gitleaks not in apt install list" "! grep -E -q 'apt-get install -y.*\bgitleaks\b' \$TMP_HOME/00_install_packages.sh"
+check "gitleaks official tarball downloaded" "grep -E -q 'gitleaks_.*_linux_' \$TMP_HOME/00_install_packages.sh"
 check "black installed via pipx" "grep -q 'pipx install black' \$TMP_HOME/00_install_packages.sh"
 check "Node.js LTS installed via NodeSource" "grep -q 'deb.nodesource.com/setup_lts.x' \$TMP_HOME/00_install_packages.sh"
 check "Font installation script rendered" "grep -q 'JetBrainsMono' \$TMP_HOME/after_install_fonts.sh"

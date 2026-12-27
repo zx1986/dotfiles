@@ -49,7 +49,7 @@ make init
     - **Treesitter & Mason LSP**: Configured for `lua-language-server`, `stylua`, `html-lsp`, `css-lsp`, and `prettier` (with parsers for `vim`, `lua`, `vimdoc`, `html`, `css`).
 - **Zsh**: Based on the [Prezto](https://github.com/sorin-ionescu/prezto) framework with standalone [Spaceship Prompt v4](https://spaceship-prompt.sh/) (native async rendering, configured in `dot_config/spaceship.zsh`), `fzf` integration, and modular plugins in `dot_config/zsh/parts/`.
 - **Tmux**: User-friendly configuration via [Oh My Tmux](https://github.com/gpakosz/.tmux) with TPM plugins (`nord-tmux`, `tmux-sensible`, `tmux-copycat`, `tmux-sidebar`, `tmux-pain-control`, `tmux-prefix-highlight`, `tmux-resurrect`, `tmux-continuum`), `C-a` prefix, `history-limit 100000`, and `C-l` scrollback preservation.
-- **Git & Developer CLI**: [git-delta](https://github.com/dandavison/delta) side-by-side diffs, GitHub CLI (`gh`), `ripgrep`, `fd`, `fzf`, `bat`, `tig`, `black` (Homebrew on macOS / `pipx` on Ubuntu), and Node.js LTS (NodeSource on Linux). Global `.gitignore` ignores `.codegraph/` and `.archify/`.
+- **Git & Developer CLI**: [git-delta](https://github.com/dandavison/delta) side-by-side diffs, GitHub CLI (`gh`), [gitleaks](https://github.com/gitleaks/gitleaks), `ripgrep`, `fd`, `fzf`, `bat`, `tig`, `black` (Homebrew on macOS / `pipx` on Ubuntu), and Node.js LTS (NodeSource on Linux). Global `.gitignore` ignores `.codegraph/` and `.archify/`.
 - **DevOps**: Pre-configured support for Terraform, Ansible, and Kubernetes (`make krew` / `make helm`).
 
 ---
@@ -59,7 +59,7 @@ make init
 Offline mode separates responsibilities across three layers so no SSH private keys or build-time home paths ever enter the image:
 
 1. **Private Nexus (APT)** provides standard Ubuntu 24.04 packages declared in `.chezmoidata.yaml` (`offline.apt_packages`, including `black`, `nodejs`, `zsh`, `tmux`, `ripgrep`, `bats`, etc.).
-2. **GHCR OCI Asset Image** (`ghcr.io/zx1986/dotfiles-offline:ubuntu-24.04`, built & E2E-tested via GitHub Actions) ships only stateless GitHub-only assets: `chezmoi`, Neovim tarball, `fzf`, `git-delta` & `gh` `.deb` packages, clean dotfiles source, Prezto, Spaceship Prompt v4, Oh My Tmux (+ TPM & plugins), pre-warmed NvChad/Lazy/Treesitter/Mason LSPs, Nerd Fonts, `install.sh`, `manifest.env`, and `SHA256SUMS`.
+2. **GHCR OCI Asset Image** (`ghcr.io/zx1986/dotfiles-offline:ubuntu-24.04`, built & E2E-tested via GitHub Actions) ships only stateless GitHub-only assets: `chezmoi`, Neovim tarball, `fzf`, `gitleaks`, `git-delta` & `gh` `.deb` packages, clean dotfiles source, Prezto, Spaceship Prompt v4, Oh My Tmux (+ TPM & plugins), pre-warmed NvChad/Lazy/Treesitter/Mason LSPs, Nerd Fonts, `install.sh`, `manifest.env`, and `SHA256SUMS`.
 3. **Target host** generates its own symlinks, persistent `is_offline = true` chezmoi config, and unique `~/.ssh/id_ed25519`.
 
 Deploy on an air-gapped Ubuntu 24.04 host (with Docker and internal APT/Nexus access):
@@ -135,4 +135,5 @@ make health       # Run live environment health checks (bats)
 - [Prezto](https://github.com/sorin-ionescu/prezto)
 - [Oh My Tmux](https://github.com/gpakosz/.tmux)
 - [git-delta](https://github.com/dandavison/delta)
+- [Gitleaks](https://github.com/gitleaks/gitleaks)
 - [CodeGraph](https://github.com/colbymchenry/codegraph)

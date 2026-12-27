@@ -101,6 +101,27 @@ if command -v apt-get >/dev/null; then
     rm -f "/tmp/${FZF_TAR}"
   fi
 
+  # --- Install gitleaks via official release tarball ---
+  GITLEAKS_VERSION="{{ .packages.gitleaks_version }}"
+  case "$(uname -m)" in
+    x86_64) GITLEAKS_ARCH="x64" ;;
+    aarch64|arm64) GITLEAKS_ARCH="arm64" ;;
+    *) echo "Unsupported architecture for gitleaks tarball: $(uname -m)" >&2; exit 1 ;;
+  esac
+  CURRENT_GITLEAKS_VERSION=""
+  if [ -x /usr/local/bin/gitleaks ]; then
+    CURRENT_GITLEAKS_VERSION=$(/usr/local/bin/gitleaks version 2>/dev/null | head -n 1 | sed 's/^v//' || true)
+  fi
+  if [ "$CURRENT_GITLEAKS_VERSION" != "$GITLEAKS_VERSION" ]; then
+    GITLEAKS_TAR="gitleaks_${GITLEAKS_VERSION}_linux_${GITLEAKS_ARCH}.tar.gz"
+    GITLEAKS_URL="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${GITLEAKS_TAR}"
+    echo "Installing gitleaks v${GITLEAKS_VERSION} (${GITLEAKS_ARCH}) to /usr/local/bin..."
+    curl -fsSL "${GITLEAKS_URL}" -o "/tmp/${GITLEAKS_TAR}"
+    sudo tar --no-same-owner -C /usr/local/bin -xzf "/tmp/${GITLEAKS_TAR}" gitleaks
+    sudo chmod 0755 /usr/local/bin/gitleaks
+    rm -f "/tmp/${GITLEAKS_TAR}"
+  fi
+
   # --- Install black via pipx ---
   if ! command -v black >/dev/null && [ ! -x "$HOME/.local/bin/black" ]; then
     echo "Installing black via pipx..."

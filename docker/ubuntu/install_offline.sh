@@ -121,7 +121,7 @@ if [[ ${#DEB_FILES[@]} -gt 0 ]]; then
     fi
 fi
 
-# 4. Install chezmoi and Neovim into /usr/local
+# 4. Install chezmoi, Neovim, fzf, and gitleaks into /usr/local
 echo ">>> Installing chezmoi binary to /usr/local/bin/chezmoi..."
 install -m 0755 "$BUNDLE_DIR/bin/chezmoi" /usr/local/bin/chezmoi
 
@@ -130,6 +130,9 @@ tar --no-same-owner -C /usr/local -xzf "$BUNDLE_DIR/bin/nvim-linux-x86_64.tar.gz
 
 echo ">>> Installing fzf binary to /usr/local/bin/fzf..."
 install -m 0755 "$BUNDLE_DIR/bin/fzf" /usr/local/bin/fzf
+
+echo ">>> Installing gitleaks binary to /usr/local/bin/gitleaks..."
+install -m 0755 "$BUNDLE_DIR/bin/gitleaks" /usr/local/bin/gitleaks
 
 # 5. Copy dotfiles source and extract stateless user assets
 echo ">>> Installing dotfiles source to $TARGET_HOME/dotfiles..."

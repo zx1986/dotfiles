@@ -41,6 +41,7 @@ RUN set -eu; \
     FZF_VERSION="$(tmpl '{{ .packages.fzf_version }}')"; \
     GH_VERSION="$(tmpl '{{ .offline.gh_version }}')"; \
     DELTA_VERSION="$(tmpl '{{ .packages.delta_version }}')"; \
+    GITLEAKS_VERSION="$(tmpl '{{ .packages.gitleaks_version }}')"; \
     tmpl '{{ range .offline.apt_packages }}{{ . }}{{ "\n" }}{{ end }}' | sed '/^$/d' > /bundle/apt-packages.txt; \
     curl -fsSL "https://github.com/neovim/neovim/releases/download/v${NVIM_VERSION}/nvim-linux-x86_64.tar.gz" -o /bundle/bin/nvim-linux-x86_64.tar.gz; \
     tar --no-same-owner -C /usr/local -xzf /bundle/bin/nvim-linux-x86_64.tar.gz --strip-components=1; \
@@ -48,6 +49,10 @@ RUN set -eu; \
     tar --no-same-owner -C /bundle/bin -xzf /tmp/fzf.tar.gz fzf; \
     chmod 0755 /bundle/bin/fzf; \
     rm -f /tmp/fzf.tar.gz; \
+    curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" -o /tmp/gitleaks.tar.gz; \
+    tar --no-same-owner -C /bundle/bin -xzf /tmp/gitleaks.tar.gz gitleaks; \
+    chmod 0755 /bundle/bin/gitleaks; \
+    rm -f /tmp/gitleaks.tar.gz; \
     curl -fsSL "https://github.com/dandavison/delta/releases/download/${DELTA_VERSION}/git-delta_${DELTA_VERSION}_amd64.deb" -o "/bundle/packages/git-delta_${DELTA_VERSION}_amd64.deb"; \
     curl -fsSL "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_amd64.deb" -o "/bundle/packages/gh_${GH_VERSION}_linux_amd64.deb"
 
@@ -277,6 +282,7 @@ RUN set -eu; \
       echo "FZF_VERSION=$(tmpl '{{ .packages.fzf_version }}')"; \
       echo "GH_VERSION=$(tmpl '{{ .offline.gh_version }}')"; \
       echo "DELTA_VERSION=$(tmpl '{{ .packages.delta_version }}')"; \
+      echo "GITLEAKS_VERSION=$(tmpl '{{ .packages.gitleaks_version }}')"; \
       echo "CHEZMOI_VERSION=$(tmpl '{{ .offline.chezmoi_version }}')"; \
       echo "TREESITTER_CLI_VERSION=$(tmpl '{{ .offline.treesitter_cli_version }}')"; \
       echo "FONTS_VERSION=$(tmpl '{{ .fonts.version }}')"; \
