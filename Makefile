@@ -191,6 +191,57 @@ iterm: ## 配置 iTerm
 	curl -L https://iterm2.com/utilities/imgls -o /usr/local/bin/imgls
 	chmod a+x /usr/local/bin/*
 
+PINYIN_TRADITIONAL ?= 1
+
+.PHONY: pinyin
+pinyin: ## 安裝並設定 Ubuntu IBus 智能拼音輸入法（預設繁體，PINYIN_TRADITIONAL=0 可切換簡體）
+	@set -e; \
+	if [ "$$(uname -s)" != "Linux" ] || ! command -v apt-get >/dev/null 2>&1; then \
+		echo "Error: 'make pinyin' is supported on Ubuntu/Debian Linux only." >&2; \
+		exit 1; \
+	fi; \
+	echo ">>> Installing IBus Intelligent Pinyin packages..."; \
+	sudo apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=20 update; \
+	sudo apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=20 install -y \
+		ibus ibus-libpinyin ibus-gtk ibus-gtk3 ibus-gtk4 im-config; \
+	if command -v im-config >/dev/null 2>&1; then \
+		echo ">>> Setting input method framework to IBus..."; \
+		im-config -n ibus; \
+	fi; \
+	if [ -z "$$DBUS_SESSION_BUS_ADDRESS" ] && [ -S "/run/user/$$(id -u)/bus" ]; then \
+		export DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$$(id -u)/bus"; \
+	fi; \
+	if command -v gsettings >/dev/null 2>&1; then \
+		SCHEMAS="$$(gsettings list-schemas 2>/dev/null || true)"; \
+		if printf '%s\n' "$$SCHEMAS" | grep -qx 'org.gnome.desktop.input-sources'; then \
+			if command -v python3 >/dev/null 2>&1; then \
+				CURRENT_SOURCES="$$(gsettings get org.gnome.desktop.input-sources sources 2>/dev/null || echo '@a(ss) []')"; \
+				NEW_SOURCES="$$(python3 -c 'import ast, sys; raw = sys.argv[1].strip(); raw = raw[6:].strip() if raw.startswith("@a(ss)") else raw; s = list(ast.literal_eval(raw)) if raw else []; s = s if s else [("xkb", "us")]; s.append(("ibus", "libpinyin")) if ("ibus", "libpinyin") not in s else None; print(repr(s))' "$$CURRENT_SOURCES")"; \
+				echo ">>> Registering IBus libpinyin in desktop input sources..."; \
+				gsettings set org.gnome.desktop.input-sources sources "$$NEW_SOURCES" || echo "Warning: Failed to update desktop input sources (run inside a desktop session to apply)."; \
+			else \
+				echo "Warning: python3 not found, skipping automatic desktop input source registration."; \
+			fi; \
+		else \
+			echo "Note: org.gnome.desktop.input-sources schema not found, skipping desktop source registration."; \
+		fi; \
+		if printf '%s\n' "$$SCHEMAS" | grep -qx 'com.github.libpinyin.ibus-libpinyin.libpinyin'; then \
+			gsettings set com.github.libpinyin.ibus-libpinyin.libpinyin init-chinese true || true; \
+			if [ "$(PINYIN_TRADITIONAL)" = "0" ]; then \
+				echo ">>> Setting libpinyin default output to Simplified Chinese..."; \
+				gsettings set com.github.libpinyin.ibus-libpinyin.libpinyin init-simplified-chinese true || echo "Warning: Failed to set Simplified Chinese default."; \
+			else \
+				echo ">>> Setting libpinyin default output to Traditional Chinese..."; \
+				gsettings set com.github.libpinyin.ibus-libpinyin.libpinyin init-simplified-chinese false || echo "Warning: Failed to set Traditional Chinese default."; \
+			fi; \
+		fi; \
+	fi; \
+	if command -v ibus >/dev/null 2>&1 && { [ -n "$$DISPLAY" ] || [ -n "$$WAYLAND_DISPLAY" ]; }; then \
+		echo ">>> Restarting IBus daemon..."; \
+		ibus restart || true; \
+	fi; \
+	echo ">>> IBus Intelligent Pinyin setup completed. Press Ctrl+Shift+F inside Pinyin to toggle Traditional/Simplified; log out and back in if the input source does not appear yet."
+
 .PHONY: install-hooks
 install-hooks: ## Enable repository git hooks (.githooks/pre-commit)
 	@if git rev-parse --git-dir >/dev/null 2>&1; then \

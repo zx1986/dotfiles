@@ -31,6 +31,7 @@ make init
 | `make krew` | **Kubernetes (krew)**: Install `kubectl krew` and curated plugins. |
 | `make helm` | **Kubernetes (helm)**: Install `helm` and curated helm plugins. |
 | `make iterm` | **iTerm2**: Install shell integration and utilities (`imgcat`, `imgls`). |
+| `make pinyin` | **Ubuntu Pinyin (IBus)**: Install and configure IBus Intelligent Pinyin (`ibus-libpinyin`) with Traditional Chinese default (`PINYIN_TRADITIONAL=0` for Simplified). |
 | `make clean` | **Cleanup**: Remove chezmoi-managed files and third-party tool directories (`.zprezto`, `.tmux`, `.local/share/spaceship-prompt`). |
 | `make help` | **Help**: List all available Makefile targets. |
 
