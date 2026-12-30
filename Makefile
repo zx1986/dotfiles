@@ -225,6 +225,16 @@ pinyin: ## 安裝並設定 Ubuntu IBus 智能拼音輸入法（預設繁體，PI
 		else \
 			echo "Note: org.gnome.desktop.input-sources schema not found, skipping desktop source registration."; \
 		fi; \
+		if printf '%s\n' "$$SCHEMAS" | grep -qx 'org.freedesktop.ibus.general'; then \
+			if command -v python3 >/dev/null 2>&1; then \
+				CURRENT_ENGINES="$$(gsettings get org.freedesktop.ibus.general preload-engines 2>/dev/null || echo '@as []')"; \
+				NEW_ENGINES="$$(python3 -c 'import ast, sys; raw = sys.argv[1].strip(); raw = raw[3:].strip() if raw.startswith("@as") else raw; e = list(ast.literal_eval(raw)) if raw else []; e = e if e else ["xkb:us::eng"]; e.append("libpinyin") if "libpinyin" not in e else None; print(repr(e))' "$$CURRENT_ENGINES")"; \
+				echo ">>> Registering IBus libpinyin in IBus preload engines..."; \
+				gsettings set org.freedesktop.ibus.general preload-engines "$$NEW_ENGINES" || echo "Warning: Failed to update IBus preload engines."; \
+			else \
+				echo "Warning: python3 not found, skipping automatic IBus preload engine registration."; \
+			fi; \
+		fi; \
 		if printf '%s\n' "$$SCHEMAS" | grep -qx 'com.github.libpinyin.ibus-libpinyin.libpinyin'; then \
 			gsettings set com.github.libpinyin.ibus-libpinyin.libpinyin init-chinese true || true; \
 			if [ "$(PINYIN_TRADITIONAL)" = "0" ]; then \
@@ -236,11 +246,15 @@ pinyin: ## 安裝並設定 Ubuntu IBus 智能拼音輸入法（預設繁體，PI
 			fi; \
 		fi; \
 	fi; \
-	if command -v ibus >/dev/null 2>&1 && { [ -n "$$DISPLAY" ] || [ -n "$$WAYLAND_DISPLAY" ]; }; then \
-		echo ">>> Restarting IBus daemon..."; \
-		ibus restart || true; \
+	if command -v xfconf-query >/dev/null 2>&1 && [ -n "$$DISPLAY" ]; then \
+		echo ">>> Configuring XFCE GTK input method module to IBus..."; \
+		xfconf-query -c xsettings -p /Gtk/IMModule -n -t string -s ibus || echo "Warning: Failed to set XFCE GTK IM module."; \
 	fi; \
-	echo ">>> IBus Intelligent Pinyin setup completed. Press Ctrl+Shift+F inside Pinyin to toggle Traditional/Simplified; log out and back in if the input source does not appear yet."
+	if command -v ibus >/dev/null 2>&1 && { [ -n "$$DISPLAY" ] || [ -n "$$WAYLAND_DISPLAY" ]; }; then \
+		echo ">>> Starting/restarting IBus daemon..."; \
+		ibus restart 2>/dev/null || { command -v ibus-daemon >/dev/null 2>&1 && ibus-daemon -drx >/dev/null 2>&1; } || true; \
+	fi; \
+	echo ">>> IBus Intelligent Pinyin setup completed. Press Shift inside Pinyin for Chinese/English and Ctrl+Shift+F for Traditional/Simplified; restart open apps (or log out and back in) if Pinyin does not appear yet."
 
 .PHONY: install-hooks
 install-hooks: ## Enable repository git hooks (.githooks/pre-commit)
