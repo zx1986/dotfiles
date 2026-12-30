@@ -95,10 +95,10 @@ check "make pinyin installs ibus-libpinyin, preserves sources, and respects PINY
   printf '#!/bin/sh\necho \"ibus \$*\" >> \"\$HOME/pinyin.log\"\nexit \${MOCK_IBUS_RC:-0}\n' > \"\$MOCK_BIN/ibus\" &&
   printf '#!/bin/sh\necho \"ibus-daemon \$*\" >> \"\$HOME/pinyin.log\"\n' > \"\$MOCK_BIN/ibus-daemon\" &&
   printf '#!/bin/sh\necho \"xfconf-query \$*\" >> \"\$HOME/pinyin.log\"\n' > \"\$MOCK_BIN/xfconf-query\" &&
-  printf '#!/bin/sh\ncase \"\$1\" in\n  list-schemas) printf \"org.gnome.desktop.input-sources\\norg.freedesktop.ibus.general\\ncom.github.libpinyin.ibus-libpinyin.libpinyin\\n\" ;;\n  get) case \"\$2\" in\n    org.gnome.desktop.input-sources) printf \"%%s\\n\" \"\$MOCK_SOURCES\" ;;\n    org.freedesktop.ibus.general) printf \"%%s\\n\" \"\${MOCK_ENGINES:-@as []}\" ;;\n  esac ;;\n  set) echo \"gsettings \$*\" >> \"\$HOME/pinyin.log\" ;;\nesac\n' > \"\$MOCK_BIN/gsettings\" &&
+  printf '#!/bin/sh\ncase \"\$1\" in\n  list-schemas) printf \"org.gnome.desktop.input-sources\\norg.freedesktop.ibus.general\\ncom.github.libpinyin.ibus-libpinyin.libpinyin\\n\" ;;\n  get) if [ \"\${MOCK_GSETTINGS_GET_RC:-0}\" != \"0\" ]; then exit \"\${MOCK_GSETTINGS_GET_RC}\"; fi; case \"\$2\" in\n    org.gnome.desktop.input-sources) printf \"%%s\\n\" \"\$MOCK_SOURCES\" ;;\n    org.freedesktop.ibus.general) printf \"%%s\\n\" \"\${MOCK_ENGINES:-@as []}\" ;;\n  esac ;;\n  set) echo \"gsettings \$*\" >> \"\$HOME/pinyin.log\" ;;\nesac\n' > \"\$MOCK_BIN/gsettings\" &&
   chmod +x \"\$MOCK_BIN/uname\" \"\$MOCK_BIN/sudo\" \"\$MOCK_BIN/apt-get\" \"\$MOCK_BIN/im-config\" \"\$MOCK_BIN/ibus\" \"\$MOCK_BIN/ibus-daemon\" \"\$MOCK_BIN/xfconf-query\" \"\$MOCK_BIN/gsettings\" &&
   : > \"\$TMP_HOME/pinyin.log\" &&
-  PATH=\"\$MOCK_BIN:\$PATH\" HOME=\"\$TMP_HOME\" DISPLAY=:0 MOCK_SOURCES='@a(ss) []' MOCK_ENGINES='@as []' make pinyin >/dev/null &&
+  PATH=\"\$MOCK_BIN:\$PATH\" HOME=\"\$TMP_HOME\" DISPLAY=:0 WAYLAND_DISPLAY= XDG_CURRENT_DESKTOP=XFCE MOCK_SOURCES='@a(ss) []' MOCK_ENGINES='@as []' make pinyin >/dev/null &&
   grep -Fq 'apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=20 update' \"\$TMP_HOME/pinyin.log\" &&
   grep -Fq 'apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=20 install -y ibus ibus-libpinyin ibus-gtk ibus-gtk3 ibus-gtk4 im-config' \"\$TMP_HOME/pinyin.log\" &&
   grep -Fq 'im-config -n ibus' \"\$TMP_HOME/pinyin.log\" &&
@@ -110,14 +110,23 @@ check "make pinyin installs ibus-libpinyin, preserves sources, and respects PINY
   grep -Fq 'ibus restart' \"\$TMP_HOME/pinyin.log\" &&
   ! grep -Fq 'ibus-daemon' \"\$TMP_HOME/pinyin.log\" &&
   : > \"\$TMP_HOME/pinyin.log\" &&
-  PATH=\"\$MOCK_BIN:\$PATH\" HOME=\"\$TMP_HOME\" DISPLAY=:0 MOCK_IBUS_RC=1 MOCK_SOURCES=\"[('xkb', 'us'), ('ibus', 'chewing')]\" MOCK_ENGINES=\"['xkb:us::eng', 'libbopomofo']\" make pinyin PINYIN_TRADITIONAL=0 >/dev/null &&
+  PATH=\"\$MOCK_BIN:\$PATH\" HOME=\"\$TMP_HOME\" DISPLAY=:0 WAYLAND_DISPLAY= XDG_CURRENT_DESKTOP=ubuntu:GNOME MOCK_IBUS_RC=1 MOCK_SOURCES=\"[('xkb', 'us'), ('ibus', 'chewing')]\" MOCK_ENGINES=\"['xkb:us::eng', 'libbopomofo']\" make pinyin PINYIN_TRADITIONAL=0 >/dev/null &&
   grep -Fq \"gsettings set org.gnome.desktop.input-sources sources [('xkb', 'us'), ('ibus', 'chewing'), ('ibus', 'libpinyin')]\" \"\$TMP_HOME/pinyin.log\" &&
   grep -Fq \"gsettings set org.freedesktop.ibus.general preload-engines ['xkb:us::eng', 'libbopomofo', 'libpinyin']\" \"\$TMP_HOME/pinyin.log\" &&
   grep -Fq 'gsettings set com.github.libpinyin.ibus-libpinyin.libpinyin init-simplified-chinese true' \"\$TMP_HOME/pinyin.log\" &&
   grep -Fq 'ibus-daemon -drx' \"\$TMP_HOME/pinyin.log\" &&
+  ! grep -Fq 'xfconf-query' \"\$TMP_HOME/pinyin.log\" &&
   : > \"\$TMP_HOME/pinyin.log\" &&
-  PATH=\"\$MOCK_BIN:\$PATH\" HOME=\"\$TMP_HOME\" MOCK_SOURCES=\"[('xkb', 'us'), ('ibus', 'libpinyin')]\" MOCK_ENGINES=\"['xkb:us::eng', 'libpinyin']\" make pinyin >/dev/null &&
+  PATH=\"\$MOCK_BIN:\$PATH\" HOME=\"\$TMP_HOME\" DISPLAY=:0 WAYLAND_DISPLAY=wayland-0 XDG_CURRENT_DESKTOP=ubuntu:GNOME MOCK_IBUS_RC=1 MOCK_SOURCES=\"[('xkb', 'us'), ('ibus', 'libpinyin')]\" MOCK_ENGINES=\"['xkb:us::eng', 'libpinyin']\" make pinyin >/dev/null &&
   grep -Fq \"gsettings set org.gnome.desktop.input-sources sources [('xkb', 'us'), ('ibus', 'libpinyin')]\" \"\$TMP_HOME/pinyin.log\" &&
   grep -Fq \"gsettings set org.freedesktop.ibus.general preload-engines ['xkb:us::eng', 'libpinyin']\" \"\$TMP_HOME/pinyin.log\" &&
+  grep -Fq 'ibus restart' \"\$TMP_HOME/pinyin.log\" &&
+  ! grep -Fq 'ibus-daemon' \"\$TMP_HOME/pinyin.log\" &&
+  ! grep -Fq 'xfconf-query' \"\$TMP_HOME/pinyin.log\" &&
+  : > \"\$TMP_HOME/pinyin.log\" &&
+  PATH=\"\$MOCK_BIN:\$PATH\" HOME=\"\$TMP_HOME\" DISPLAY= WAYLAND_DISPLAY= XDG_CURRENT_DESKTOP= MOCK_GSETTINGS_GET_RC=1 make pinyin >/dev/null &&
+  ! grep -Fq 'gsettings set org.gnome.desktop.input-sources' \"\$TMP_HOME/pinyin.log\" &&
+  ! grep -Fq 'gsettings set org.freedesktop.ibus.general' \"\$TMP_HOME/pinyin.log\" &&
+  ! grep -Eq '^ibus(-daemon)? ' \"\$TMP_HOME/pinyin.log\" &&
   ! PATH=\"\$MOCK_BIN:\$PATH\" HOME=\"\$TMP_HOME\" MOCK_UNAME=Darwin make pinyin >/dev/null 2>&1
 "

@@ -211,48 +211,51 @@ pinyin: ## 安裝並設定 Ubuntu IBus 智能拼音輸入法（預設繁體，PI
 	if [ -z "$$DBUS_SESSION_BUS_ADDRESS" ] && [ -S "/run/user/$$(id -u)/bus" ]; then \
 		export DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$$(id -u)/bus"; \
 	fi; \
+	register_gsettings_list() { \
+		_schema="$$1"; _key="$$2"; _prefix="$$3"; _default="$$4"; _item="$$5"; _label="$$6"; \
+		if ! printf '%s\n' "$$SCHEMAS" | grep -qx "$$_schema"; then \
+			return 0; \
+		fi; \
+		if ! _cur="$$(gsettings get "$$_schema" "$$_key" 2>/dev/null)"; then \
+			echo "Warning: Failed to read $$_label, skipping update to preserve existing settings."; \
+			return 0; \
+		fi; \
+		if ! _new="$$(python3 -c 'import ast, sys; raw, pfx, dflt, item = sys.argv[1].strip(), sys.argv[2], ast.literal_eval(sys.argv[3]), ast.literal_eval(sys.argv[4]); raw = raw[len(pfx):].strip() if raw.startswith(pfx) else raw; vals = list(ast.literal_eval(raw)) if raw else []; vals = vals if vals else [dflt]; vals.append(item) if item not in vals else None; print(repr(vals))' "$$_cur" "$$_prefix" "$$_default" "$$_item" 2>/dev/null)"; then \
+			echo "Warning: Failed to parse $$_label, skipping update to preserve existing settings."; \
+			return 0; \
+		fi; \
+		echo ">>> Registering IBus libpinyin in $$_label..."; \
+		gsettings set "$$_schema" "$$_key" "$$_new" || echo "Warning: Failed to update $$_label (run inside a desktop session to apply)."; \
+	}; \
 	if command -v gsettings >/dev/null 2>&1; then \
 		SCHEMAS="$$(gsettings list-schemas 2>/dev/null || true)"; \
-		if printf '%s\n' "$$SCHEMAS" | grep -qx 'org.gnome.desktop.input-sources'; then \
-			if command -v python3 >/dev/null 2>&1; then \
-				CURRENT_SOURCES="$$(gsettings get org.gnome.desktop.input-sources sources 2>/dev/null || echo '@a(ss) []')"; \
-				NEW_SOURCES="$$(python3 -c 'import ast, sys; raw = sys.argv[1].strip(); raw = raw[6:].strip() if raw.startswith("@a(ss)") else raw; s = list(ast.literal_eval(raw)) if raw else []; s = s if s else [("xkb", "us")]; s.append(("ibus", "libpinyin")) if ("ibus", "libpinyin") not in s else None; print(repr(s))' "$$CURRENT_SOURCES")"; \
-				echo ">>> Registering IBus libpinyin in desktop input sources..."; \
-				gsettings set org.gnome.desktop.input-sources sources "$$NEW_SOURCES" || echo "Warning: Failed to update desktop input sources (run inside a desktop session to apply)."; \
-			else \
-				echo "Warning: python3 not found, skipping automatic desktop input source registration."; \
-			fi; \
+		if command -v python3 >/dev/null 2>&1; then \
+			register_gsettings_list 'org.gnome.desktop.input-sources' 'sources' '@a(ss)' "('xkb', 'us')" "('ibus', 'libpinyin')" 'desktop input sources'; \
+			register_gsettings_list 'org.freedesktop.ibus.general' 'preload-engines' '@as' "'xkb:us::eng'" "'libpinyin'" 'IBus preload engines'; \
 		else \
-			echo "Note: org.gnome.desktop.input-sources schema not found, skipping desktop source registration."; \
-		fi; \
-		if printf '%s\n' "$$SCHEMAS" | grep -qx 'org.freedesktop.ibus.general'; then \
-			if command -v python3 >/dev/null 2>&1; then \
-				CURRENT_ENGINES="$$(gsettings get org.freedesktop.ibus.general preload-engines 2>/dev/null || echo '@as []')"; \
-				NEW_ENGINES="$$(python3 -c 'import ast, sys; raw = sys.argv[1].strip(); raw = raw[3:].strip() if raw.startswith("@as") else raw; e = list(ast.literal_eval(raw)) if raw else []; e = e if e else ["xkb:us::eng"]; e.append("libpinyin") if "libpinyin" not in e else None; print(repr(e))' "$$CURRENT_ENGINES")"; \
-				echo ">>> Registering IBus libpinyin in IBus preload engines..."; \
-				gsettings set org.freedesktop.ibus.general preload-engines "$$NEW_ENGINES" || echo "Warning: Failed to update IBus preload engines."; \
-			else \
-				echo "Warning: python3 not found, skipping automatic IBus preload engine registration."; \
-			fi; \
+			echo "Warning: python3 not found, skipping automatic desktop/IBus registration."; \
 		fi; \
 		if printf '%s\n' "$$SCHEMAS" | grep -qx 'com.github.libpinyin.ibus-libpinyin.libpinyin'; then \
 			gsettings set com.github.libpinyin.ibus-libpinyin.libpinyin init-chinese true || true; \
 			if [ "$(PINYIN_TRADITIONAL)" = "0" ]; then \
-				echo ">>> Setting libpinyin default output to Simplified Chinese..."; \
-				gsettings set com.github.libpinyin.ibus-libpinyin.libpinyin init-simplified-chinese true || echo "Warning: Failed to set Simplified Chinese default."; \
+				_simp=true; _mode="Simplified"; \
 			else \
-				echo ">>> Setting libpinyin default output to Traditional Chinese..."; \
-				gsettings set com.github.libpinyin.ibus-libpinyin.libpinyin init-simplified-chinese false || echo "Warning: Failed to set Traditional Chinese default."; \
+				_simp=false; _mode="Traditional"; \
 			fi; \
+			echo ">>> Setting libpinyin default output to $$_mode Chinese..."; \
+			gsettings set com.github.libpinyin.ibus-libpinyin.libpinyin init-simplified-chinese "$$_simp" || echo "Warning: Failed to set $$_mode Chinese default."; \
 		fi; \
 	fi; \
-	if command -v xfconf-query >/dev/null 2>&1 && [ -n "$$DISPLAY" ]; then \
-		echo ">>> Configuring XFCE GTK input method module to IBus..."; \
-		xfconf-query -c xsettings -p /Gtk/IMModule -n -t string -s ibus || echo "Warning: Failed to set XFCE GTK IM module."; \
-	fi; \
+	case "$${XDG_CURRENT_DESKTOP:-}" in \
+		*XFCE*|*xfce*) \
+			if command -v xfconf-query >/dev/null 2>&1 && [ -n "$$DISPLAY" ]; then \
+				echo ">>> Configuring XFCE GTK input method module to IBus..."; \
+				xfconf-query -c xsettings -p /Gtk/IMModule -n -t string -s ibus || echo "Warning: Failed to set XFCE GTK IM module."; \
+			fi ;; \
+	esac; \
 	if command -v ibus >/dev/null 2>&1 && { [ -n "$$DISPLAY" ] || [ -n "$$WAYLAND_DISPLAY" ]; }; then \
 		echo ">>> Starting/restarting IBus daemon..."; \
-		ibus restart 2>/dev/null || { command -v ibus-daemon >/dev/null 2>&1 && ibus-daemon -drx >/dev/null 2>&1; } || true; \
+		ibus restart 2>/dev/null || { [ -n "$$DISPLAY" ] && [ -z "$$WAYLAND_DISPLAY" ] && command -v ibus-daemon >/dev/null 2>&1 && ibus-daemon -drx >/dev/null 2>&1; } || true; \
 	fi; \
 	echo ">>> IBus Intelligent Pinyin setup completed. Press Shift inside Pinyin for Chinese/English and Ctrl+Shift+F for Traditional/Simplified; restart open apps (or log out and back in) if Pinyin does not appear yet."
 
