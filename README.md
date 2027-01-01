@@ -51,7 +51,7 @@ make init
 - **Zsh**: Based on the [Prezto](https://github.com/sorin-ionescu/prezto) framework with standalone [Spaceship Prompt v4](https://spaceship-prompt.sh/) (native async rendering, configured in `dot_config/spaceship.zsh`), `fzf` integration, and modular plugins in `dot_config/zsh/parts/`.
 - **Tmux**: User-friendly configuration via [Oh My Tmux](https://github.com/gpakosz/.tmux) with TPM plugins (`nord-tmux`, `tmux-sensible`, `tmux-copycat`, `tmux-sidebar`, `tmux-pain-control`, `tmux-prefix-highlight`, `tmux-resurrect`, `tmux-continuum`), `C-a` prefix, `history-limit 100000`, and `C-l` scrollback preservation.
 - **Git & Developer CLI**: [git-delta](https://github.com/dandavison/delta) side-by-side diffs, GitHub CLI (`gh`), [gitleaks](https://github.com/gitleaks/gitleaks), `ripgrep`, `fd`, `fzf`, `bat`, `tig`, `black` (Homebrew on macOS / `pipx` on Ubuntu), and Node.js LTS (NodeSource on Linux). Global `.gitignore` ignores `.codegraph/` and `.archify/`.
-- **DevOps**: Pre-configured support for Terraform, Ansible, and Kubernetes (`make krew` / `make helm`).
+- **DevOps & Networking**: Pre-configured support for Terraform, Ansible, and Kubernetes (`make krew` / `make helm`). See [docs/tools/README.md](docs/tools/README.md) for curated third-party CLI & networking tool guides (e.g., Pinggy).
 
 ---
 
@@ -110,7 +110,7 @@ dotfiles/
 ├── run_onchange_before_06_install_antigravity.sh.tmpl # Antigravity CLI & plugins (skipped when offline)
 ├── run_onchange_before_07_install_ai_tools.sh.tmpl   # npm AI globals, CodeGraph MCP, declarative npx skills
 ├── docker/ubuntu/                                    # OCI offline asset Dockerfile, entrypoint.sh, install_offline.sh
-├── docs/                                             # NvChad cheat sheet, AI skills workflow & agent architecture docs
+├── docs/                                             # Cheatsheets & guides (NvChad, AI skills workflow, docs/tools/ third-party guides)
 └── tests/                                            # Simulation suites, air-gapped E2E script, bats health checks
 ```
 
@@ -138,3 +138,4 @@ make health       # Run live environment health checks (bats)
 - [git-delta](https://github.com/dandavison/delta)
 - [Gitleaks](https://github.com/gitleaks/gitleaks)
 - [CodeGraph](https://github.com/colbymchenry/codegraph)
+- [Pinggy](https://pinggy.io/)
